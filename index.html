@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>MOUNFLOW · v9.12</title>
+    <title>MOUNFLOW · v9.15</title>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0b0b10">
@@ -170,7 +170,6 @@
         .trend-item .delta.down { color: var(--red); }
         .trend-item .delta.neutral { color: var(--text-muted); }
 
-        /* 四週總結 + 療程對比（共用卡片內區塊） */
         .insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
         .insight-box { background: rgba(0,0,0,0.15); border-radius: var(--radius-sm); padding: 12px 10px; border: 1px solid rgba(255,255,255,0.02); }
         .insight-box .box-title { font-size: 7px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-label); margin-bottom: 6px; }
@@ -312,7 +311,7 @@
         <div class="card">
             <div class="header">
                 <span class="brand">MOUNFLOW</span>
-                <span class="version" onclick="location.reload()">v9.12</span>
+                <span class="version" onclick="location.reload()">v9.15</span>
             </div>
             <div class="user-bar">
                 <select id="userSelect" onchange="switchUser(this.value)"></select>
@@ -446,9 +445,7 @@
                 </div>
             </div>
 
-            <!-- ★ 四週總結 + 本次療程對比 ★ -->
             <div class="insight-grid" id="insightGrid">
-                <!-- 左：四週總結 -->
                 <div class="insight-box">
                     <div class="box-title">▣ 四週總結</div>
                     <div class="row"><span class="lbl">總劑量</span><span class="val" id="i4wDose">-- mg</span></div>
@@ -456,7 +453,6 @@
                     <div class="row"><span class="lbl">體重變化</span><span class="val" id="i4wWeight">--</span></div>
                     <div class="row"><span class="lbl">平均濃度</span><span class="val" id="i4wAvgPk">-- mg</span></div>
                 </div>
-                <!-- 右：本次療程對比 -->
                 <div class="insight-box">
                     <div class="box-title">▣ 本次療程對比</div>
                     <div class="row"><span class="lbl">已過天數</span><span class="val" id="iCycleDays">-- 天</span></div>
@@ -864,22 +860,18 @@
     }
 
     // ============================================================
-    //  設定預設日期
+    //  ★ v9.15 修復：本地時間（台灣時區 UTC+8）
     // ============================================================
+    function getLocalDateTime() {
+        const now = new Date();
+        const offset = now.getTimezoneOffset();
+        const local = new Date(now.getTime() - offset * 60000);
+        return local.toISOString().slice(0, 16);
+    }
+
     function setDefaultDates() {
         document.getElementById('weightDate').value = new Date().toISOString().slice(0,10);
-        if (doses.length > 0) {
-            let last = doses.reduce((a,b) => {
-                const aTime = getEffectiveTime(a);
-                const bTime = getEffectiveTime(b);
-                return aTime > bTime ? a : b;
-            });
-            const lastTime = getEffectiveTime(last);
-            const nextDate = new Date(lastTime + 7 * 24 * 3600 * 1000);
-            document.getElementById('doseTime').value = nextDate.toISOString().slice(0,16);
-        } else {
-            document.getElementById('doseTime').value = new Date().toISOString().slice(0,16);
-        }
+        document.getElementById('doseTime').value = getLocalDateTime();
         document.getElementById('isBackfill').checked = false;
     }
 
@@ -1259,13 +1251,12 @@
     }
 
     // ============================================================
-    //  ★ 四週總結 + 本次療程對比
+    //  四週總結 + 本次療程對比
     // ============================================================
     function updateInsights() {
         const now = Date.now();
         const fourWeeksAgo = now - 28 * 24 * 3600 * 1000;
 
-        // --- 四週總結 ---
         const recentDoses = doses.filter(d => getEffectiveTime(d) >= fourWeeksAgo && getEffectiveTime(d) <= now);
         const recentWeights = weights.filter(w => w.time >= fourWeeksAgo && w.time <= now).sort((a,b) => a.time - b.time);
 
@@ -1273,7 +1264,6 @@
         document.getElementById('i4wDose').textContent = totalDose.toFixed(1) + ' mg';
         document.getElementById('i4wCount').textContent = recentDoses.length + ' 次';
 
-        // 四週體重變化
         if (recentWeights.length >= 2) {
             const first = recentWeights[0];
             const last = recentWeights[recentWeights.length - 1];
@@ -1295,19 +1285,16 @@
             el.className = 'val neutral';
         }
 
-        // 四週平均濃度
         let totalPk = 0;
         let countPk = 0;
-        for (let t = fourWeeksAgo; t <= now; t += 6 * 3600000) { // 每6小時取樣
+        for (let t = fourWeeksAgo; t <= now; t += 6 * 3600000) {
             totalPk += getPkAtTime(t);
             countPk++;
         }
         const avgPk = countPk > 0 ? totalPk / countPk : 0;
         document.getElementById('i4wAvgPk').textContent = avgPk.toFixed(2) + ' mg';
 
-        // --- 本次療程對比 ---
         if (doses.length > 0) {
-            // 找最近一次有效注射
             let lastDose = null;
             let lastEffTime = 0;
             for (const d of doses) {
@@ -1319,7 +1306,6 @@
                 const daysSince = (now - lastEffTime) / (24 * 3600 * 1000);
                 document.getElementById('iCycleDays').textContent = daysSince.toFixed(1) + ' 天';
 
-                // 體重變化：找注射日當天或最近的體重 vs 今天
                 const weightsOnOrAfter = weights.filter(w => w.time >= lastEffTime - 24*3600*1000).sort((a,b) => a.time - b.time);
                 const todayWeights = weights.filter(w => w.time >= now - 24*3600*1000).sort((a,b) => a.time - b.time);
 
@@ -1345,7 +1331,6 @@
                     el.className = 'val neutral';
                 }
 
-                // 濃度變化
                 const pkAtInjection = getPkAtTime(lastEffTime);
                 const pkNow = getCurrentPk();
                 const pkDiff = pkNow - pkAtInjection;
@@ -1364,7 +1349,6 @@
                 document.getElementById('iCycleCurrentPk').textContent = pkNow.toFixed(2) + ' mg';
             }
         } else {
-            // 無注射記錄
             document.getElementById('iCycleDays').textContent = '-- 天';
             document.getElementById('iCycleWeight').textContent = '--';
             document.getElementById('iCycleWeight').className = 'val neutral';
@@ -1408,7 +1392,7 @@
     }
 
     // ============================================================
-    //  注射儲存
+    //  注射儲存（使用本地時間）
     // ============================================================
     function addDose() {
         const time = document.getElementById('doseTime').value;
@@ -1447,13 +1431,8 @@
         document.getElementById('penPrice').value = '';
         document.getElementById('isBackfill').checked = false;
 
-        let lastEff = 0;
-        for (const d of doses) {
-            const t = getEffectiveTime(d);
-            if (t > lastEff) lastEff = t;
-        }
-        const nextDate = new Date(lastEff + 7 * 24 * 3600 * 1000);
-        document.getElementById('doseTime').value = nextDate.toISOString().slice(0,16);
+        // ★ 儲存後，注射日期設為「現在」（本地時間）
+        document.getElementById('doseTime').value = getLocalDateTime();
 
         showToast(isBackfill ? '✅ 補填注射已儲存' : '✅ 注射已儲存');
         setTimeout(() => document.getElementById('doseTime').focus(), 100);
