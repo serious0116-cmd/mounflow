@@ -305,7 +305,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 <!-- 主體 -->
 <div class="app" id="mainApp">
   <div class="topbar">
-    <div class="brand">MOUNFLOW <span class="ver">v10.1</span></div>
+    <div class="brand">MOUNFLOW <span class="ver">v10.2</span></div>
     <button class="user-pill" onclick="go('more')">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
       <span id="userPillName">--</span>
@@ -633,7 +633,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     </div>
 
     <div class="card">
-      <div class="card-h"><div class="card-title">關於</div><div class="card-sub">v10.1</div></div>
+      <div class="card-h"><div class="card-title">關於</div><div class="card-sub">v10.2</div></div>
       <div class="muted" style="line-height:1.7">
         藥動模型：單室模型＋一階吸收，半衰期 5 天、達峰約 2.3 天，參數取自 tirzepatide 標籤的族群平均值。<br>
         濃度的單位是「相對濃度」，不是 mg/L 檢驗值，也不能拿來推論療效。<br><br>
@@ -1098,6 +1098,8 @@ function go(view) {
     });
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
     renderAll();
+    // v10.2：直接點底部「記錄」也要先帶好預設劑量，不能只有 quickDose() 才帶
+    if (view === 'log') applyDoseDefault(false);
 }
 
 function ensureDefaults(force) {
@@ -2556,6 +2558,7 @@ function boot() {
         bindPk(document.getElementById('pkChartHome'));
         bindPk(document.getElementById('pkChartTrend'));
         refresh();
+        applyDoseDefault(false);   // v10.2：開頁就先帶好預設劑量（5 mg 或上一針）
         checkReminder();
         if (droppedDoses > 0) {
             showToast('已清掉 ' + droppedDoses + ' 筆沒有劑量的舊紀錄（會讓濃度曲線算錯）');
