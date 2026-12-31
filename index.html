@@ -1157,6 +1157,14 @@ function flagDose() {
     setTimeout(function() { el.classList.remove('err'); }, 1800);
 }
 
+// 手動改劑量時，快選 chip 要跟著亮/暗，不要出現「5 亮著但欄位是空的」
+document.getElementById('doseMg').addEventListener('input', function() {
+    const v = parseFloat(this.value);
+    document.querySelectorAll('#mgChips button').forEach(function(b) {
+        b.classList.toggle('active', !isNaN(v) && parseFloat(b.dataset.mg) === v);
+    });
+});
+
 function selectSite(site) {
     pendingSite = site;
     updateBodyMapClasses();
