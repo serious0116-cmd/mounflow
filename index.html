@@ -1,1668 +1,2558 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>MOUNFLOW · v9.16</title>
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#0b0b10">
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        :root {
-            --bg: #060608;
-            --surface: rgba(18,18,26,0.88);
-            --surface-light: rgba(255,255,255,0.04);
-            --border: rgba(255,255,255,0.07);
-            --border-focus: rgba(255,255,255,0.18);
-            --text-primary: #eceef5;
-            --text-secondary: #9a9bb0;
-            --text-muted: #55576b;
-            --text-label: #7d809c;
-            --shadow: 0 12px 40px rgba(0,0,0,0.5);
-            --radius-lg: 20px;
-            --radius-md: 14px;
-            --radius-sm: 10px;
-            --blue: #5b7fff;
-            --blue-dim: rgba(91,127,255,0.16);
-            --green: #4cd964;
-            --green-dim: rgba(76,217,100,0.14);
-            --orange: #e8a838;
-            --orange-dim: rgba(232,168,56,0.14);
-            --purple: #a87cff;
-            --purple-dim: rgba(168,124,255,0.14);
-            --red: #e86060;
-            --red-dim: rgba(232,96,96,0.14);
-            --threshold: #e86060;
-            --pk-color: #5b7fff;
-            --dose-color: #4cd964;
-            --weight-color: #e8a838;
-        }
-        html, body { height: 100%; background: var(--bg); color: var(--text-primary); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif; font-weight: 450; -webkit-font-smoothing: antialiased; padding: 16px; overflow-x: hidden; }
-        ::-webkit-scrollbar { width: 3px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
-        .app { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-        .card { background: var(--surface); backdrop-filter: blur(28px) saturate(160%); -webkit-backdrop-filter: blur(28px) saturate(160%); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px 20px; box-shadow: var(--shadow); }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060608">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MOUNFLOW · 猛健樂記錄</title>
+<style>
+:root{
+  --bg:#060608; --bg2:#0b0c11; --card:#111218; --card2:#15171f; --line:rgba(255,255,255,.07);
+  --txt:#eef0f6; --muted:#8b8fa3; --muted2:#6a6e82;
+  --blue:#5b7fff; --blue2:#8ea8ff; --green:#43c98a; --red:#e86060; --orange:#f0a04b; --purple:#a98bff;
+  --r:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+body{min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:16px}
+h1,h2,h3,p{margin:0}
+a{color:var(--blue2);text-decoration:none}
 
-        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-        .brand { font-size: 22px; font-weight: 800; letter-spacing: 2.5px; color: #fff; opacity: 0.95; text-transform: uppercase; }
-        .version { font-size: 11px; font-weight: 700; padding: 6px 14px; border-radius: 30px; background: rgba(255,255,255,0.06); color: var(--text-secondary); border: 1px solid var(--border); cursor: pointer; letter-spacing: 0.5px; }
+/* ── 版面 ── */
+.app{max-width:560px;margin:0 auto;padding:0 14px 104px;display:none}
+.app.show{display:block}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 2px 10px;background:linear-gradient(180deg,var(--bg) 72%,rgba(6,6,8,0));
+  backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:baseline;gap:7px;font-size:17px;font-weight:800;letter-spacing:.14em}
+.brand .ver{font-size:9.5px;font-weight:600;letter-spacing:.06em;color:var(--muted2);
+  border:1px solid var(--line);border-radius:6px;padding:2px 5px}
+.user-pill{display:inline-flex;align-items:center;gap:6px;max-width:160px;
+  padding:7px 11px;border-radius:999px;background:var(--card2);border:1px solid var(--line);
+  font-size:12.5px;color:var(--txt)}
+.user-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-pill svg{flex:0 0 auto;opacity:.55}
 
-        /* 使用者切換列加大 */
-        .user-bar { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px; flex-wrap: wrap; }
-        .user-bar select { flex: 1; min-height: 40px; background: var(--surface-light); color: var(--text-primary); border: 1px solid var(--border); padding: 8px 14px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; outline: none; appearance: none; cursor: pointer; }
-        .user-bar select:focus { border-color: var(--border-focus); }
-        .user-bar .btn-sm { min-height: 40px; min-width: 64px; background: var(--surface-light); border: 1px solid var(--border); color: var(--text-secondary); padding: 8px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
-        .user-bar .btn-sm:active { background: rgba(255,255,255,0.1); transform: scale(0.97); }
-        .user-bar .btn-sm.danger { color: var(--red); }
+.view{display:none;animation:fade .22s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-        .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 14px; }
-        .stat { background: rgba(0,0,0,0.25); border-radius: var(--radius-sm); padding: 12px 4px 10px; text-align: center; border: 1px solid rgba(255,255,255,0.03); }
-        .stat .label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-label); }
-        .stat .value { font-size: 18px; font-weight: 900; letter-spacing: -0.2px; margin-top: 4px; }
-        .stat .value.blue { color: var(--blue); }
-        .stat .value.orange { color: var(--orange); }
-        .stat .value.purple { color: var(--purple); }
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.card-title{font-size:13px;font-weight:700;letter-spacing:.02em;color:#cdd1e0}
+.card-sub{font-size:11px;color:var(--muted2)}
+.muted{color:var(--muted);font-size:11.5px;line-height:1.55}
+.hr{height:1px;background:var(--line);margin:12px 0}
 
-        .stat-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
-        .stat-mini { background: rgba(0,0,0,0.15); border-radius: var(--radius-sm); padding: 10px 4px; text-align: center; border: 1px solid rgba(255,255,255,0.03); }
-        .stat-mini .label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-label); }
-        .stat-mini .value { font-size: 15px; font-weight: 800; margin-top: 2px; }
+/* ── 首頁主卡 ── */
+.hero{background:radial-gradient(120% 130% at 15% 0%,#1a2038 0%,#12141c 55%,#0f1015 100%);
+  border:1px solid rgba(120,150,255,.16);padding:18px 18px 16px;position:relative;overflow:hidden}
+.hero-top{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:104px;height:104px;flex:0 0 auto}
+.ring svg{transform:rotate(-90deg);display:block}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.ring .num b{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.ring .num i{font-style:normal;font-size:10px;color:var(--muted);letter-spacing:.06em}
+.hero-info{flex:1;min-width:0}
+.hero-kicker{font-size:11px;color:var(--blue2);letter-spacing:.1em;font-weight:700;margin-bottom:5px}
+.hero-state{font-size:19px;font-weight:800;line-height:1.25;margin-bottom:6px}
+.hero-state.warn{color:var(--orange)}
+.hero-state.late{color:var(--red)}
+.hero-state.ok{color:var(--green)}
+.hero-meta{font-size:11.5px;color:var(--muted);line-height:1.75;margin-top:12px;
+  padding-top:10px;border-top:1px solid rgba(255,255,255,.06)}
+.hero-meta b{color:#dfe4f5;font-weight:700}
+.hero-cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;
+  padding:14px;border-radius:15px;background:linear-gradient(135deg,#5b7fff,#7a6bff);
+  font-size:15px;font-weight:800;color:#fff;letter-spacing:.02em;
+  box-shadow:0 8px 22px -10px rgba(91,127,255,.9)}
+.hero-cta:active{transform:scale(.985)}
 
-        .alert-banner { background: var(--red-dim); border: 1px solid rgba(232,96,96,0.25); border-radius: var(--radius-sm); padding: 10px 14px; margin-top: 12px; font-size: 12px; font-weight: 600; color: var(--red); display: none; align-items: center; gap: 8px; }
-        .alert-banner.show { display: flex; }
+/* ── 三格數字 ── */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 11px;min-width:0}
+.tile .k{font-size:10.5px;color:var(--muted2);letter-spacing:.04em;margin-bottom:5px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.tile .v{font-size:17px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.tile .v small{font-size:10.5px;font-weight:600;color:var(--muted);margin-left:2px}
+.tile .s{font-size:10.5px;color:var(--muted2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-        .chart-container { margin-top: 14px; background: rgba(0,0,0,0.18); border-radius: var(--radius-sm); padding: 8px; }
-        canvas#pkChart { width: 100%; height: 135px; display: block; border-radius: 6px; }
+/* ── 圖表 ── */
+.chart-wrap{position:relative;width:100%}
+canvas{display:block;width:100%;height:100%}
+#pkChartHome{height:132px}
+#pkChartTrend,#weightChart{height:212px}
+.chart-tip{position:absolute;top:-2px;transform:translateX(-50%);pointer-events:none;
+  background:rgba(18,20,28,.96);border:1px solid var(--line);border-radius:9px;
+  padding:4px 7px;font-size:10.5px;color:#fff;white-space:nowrap;opacity:0;transition:opacity .12s}
+.chart-tip.show{opacity:1}
+.chart-note{font-size:10.5px;color:var(--muted2);margin-top:8px;line-height:1.5}
 
-        .site-stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.05); align-items: center; }
-        .site-stats .label { font-size: 10px; color: var(--text-label); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 700; }
-        .site-pill { background: var(--surface-light); padding: 5px 12px; border-radius: 30px; font-size: 11px; color: var(--text-secondary); border: 1px solid var(--border); }
-        .site-pill .num { color: var(--text-primary); font-weight: 700; }
+/* ── 進度條 ── */
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:9px 0 7px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#43c98a,#5b7fff);transition:width .4s}
 
-        /* 頂部頁籤加大 */
-        .seg { display: flex; background: rgba(0,0,0,0.35); border-radius: var(--radius-md); padding: 4px; border: 1px solid var(--border); margin-bottom: 16px; gap: 4px; }
-        .seg-btn { flex: 1; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--text-secondary); background: transparent; border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s; }
-        .seg-btn.active { background: rgba(255,255,255,0.1); color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.4); }
+/* ── 小卡列 ── */
+.rows{display:flex;flex-direction:column;gap:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .k{font-size:12px;color:var(--muted)}
+.row .v{font-size:13px;font-weight:700}
+.up{color:var(--green)} .down{color:var(--red)} .neutral{color:var(--muted)}
 
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .field { display: flex; flex-direction: column; gap: 5px; }
-        .field label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-label); }
-        .field input, .field select { width: 100%; min-height: 44px; background: rgba(0,0,0,0.3); color: var(--text-primary); border: 1px solid var(--border); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; outline: none; transition: border 0.15s; appearance: none; }
-        .field input:focus, .field select:focus { border-color: var(--border-focus); }
-        .field input::placeholder { color: var(--text-muted); font-weight: 400; }
+/* ── 篩選 chips ── */
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:7px 13px;border-radius:999px;background:var(--card2);border:1px solid var(--line);
+  font-size:12px;color:var(--muted);white-space:nowrap}
+.chip.active{background:rgba(91,127,255,.16);border-color:rgba(91,127,255,.55);color:#cdd8ff;font-weight:700}
 
-        .field-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
-        .field-row input[type="checkbox"] { width: 20px; height: 20px; margin: 0; cursor: pointer; accent-color: var(--blue); background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: 4px; }
-        .field-row label { font-size: 12px; color: var(--text-secondary); cursor: pointer; text-transform: none; letter-spacing: 0; font-weight: 500; }
+/* ── 分段控制 ── */
+.segmented{display:flex;gap:4px;padding:4px;background:var(--card2);border:1px solid var(--line);
+  border-radius:14px;margin-bottom:12px}
+.segmented button{flex:1;padding:9px 6px;border-radius:10px;font-size:13px;color:var(--muted);font-weight:600}
+.segmented button.active{background:rgba(255,255,255,.09);color:#fff;font-weight:800}
 
-        .pen-state { background: var(--orange-dim); border: 1px solid rgba(232,168,56,0.2); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 12px; display: none; align-items: center; justify-content: space-between; }
-        .pen-state.show { display: flex; }
-        .pen-state .label { font-size: 12px; font-weight: 700; color: var(--orange); }
-        .pen-state .remain { font-size: 14px; font-weight: 800; color: var(--orange); }
+/* ── 表單 ── */
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:6px;letter-spacing:.02em}
+input[type=text],input[type=number],input[type=date],input[type=datetime-local],input[type=time],select,textarea{
+  width:100%;padding:12px 13px;border-radius:12px;background:#0c0d13;border:1px solid var(--line);
+  color:var(--txt);appearance:none;outline:none}
+input:focus,select:focus,textarea:focus{border-color:rgba(91,127,255,.6)}
+input[type=date],input[type=datetime-local],input[type=time]{min-height:46px}
+textarea{resize:vertical;min-height:66px;line-height:1.55}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%238b8fa3' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mg-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.mg-chips button{padding:8px 12px;border-radius:10px;background:#0c0d13;border:1px solid var(--line);
+  font-size:12.5px;color:var(--muted);font-weight:600}
+.mg-chips button.active{background:rgba(91,127,255,.18);border-color:rgba(91,127,255,.6);color:#d5e0ff}
+.check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.check input{width:18px;height:18px;accent-color:var(--blue);margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;
+  padding:14px;border-radius:14px;background:linear-gradient(135deg,#5b7fff,#7a6bff);
+  font-size:14.5px;font-weight:800;color:#fff;box-shadow:0 8px 20px -12px rgba(91,127,255,.95)}
+.btn.ghost{background:var(--card2);border:1px solid var(--line);color:var(--txt);box-shadow:none;font-weight:700}
+.btn.danger{background:rgba(232,96,96,.13);border:1px solid rgba(232,96,96,.4);color:#ff9d9d;box-shadow:none}
+.btn.sm{padding:10px;font-size:12.5px;border-radius:11px}
+.btn:active{transform:scale(.99)}
 
-        .hint { font-size: 11px; color: var(--text-muted); margin: 6px 0 12px; }
+/* ── 人體圖 ── */
+.bm-row{display:flex;gap:14px;align-items:center}
+.bodymap{width:112px;height:158px;flex:0 0 auto;overflow:visible}
+.bm-caption{flex:1;min-width:0;font-size:12px;color:var(--muted);line-height:1.75}
+.bm-caption b{color:#dfe4f5}
+.site-dot{fill:rgba(255,255,255,.1);stroke:rgba(255,255,255,.35);stroke-width:1.4;cursor:pointer;
+  transition:fill .15s}
+.site-dot.selected{fill:var(--blue);stroke:#fff;stroke-width:2}
+.site-dot.last{stroke:var(--orange);stroke-dasharray:2.5 2.5;stroke-width:1.6}
+.site-dot.suggest{stroke:var(--green);stroke-width:1.8}
 
-        /* 體感標籤按鈕加大 */
-        .tags { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin: 10px 0; }
-        .tag { min-height: 44px; background: var(--surface-light); border: 1px solid var(--border); color: var(--text-secondary); padding: 10px 6px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 700; text-align: center; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; }
-        .tag.active { background: var(--blue-dim); border-color: rgba(91,127,255,0.4); color: #fff; }
+/* ── 症狀 ── */
+.sev-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sev-row button{padding:10px 4px;border-radius:11px;background:#0c0d13;border:1px solid var(--line);
+  font-size:12px;color:var(--muted);font-weight:700}
+.sev-row button.active[data-sev="0"]{background:rgba(67,201,138,.16);border-color:rgba(67,201,138,.5);color:#8ff0c4}
+.sev-row button.active[data-sev="1"]{background:rgba(91,127,255,.18);border-color:rgba(91,127,255,.55);color:#cfdaff}
+.sev-row button.active[data-sev="2"]{background:rgba(240,160,75,.18);border-color:rgba(240,160,75,.55);color:#ffcf9a}
+.sev-row button.active[data-sev="3"]{background:rgba(232,96,96,.2);border-color:rgba(232,96,96,.6);color:#ffb3b3}
+.tag-group{margin-top:11px}
+.tag-title{font-size:10.5px;color:var(--muted2);letter-spacing:.06em;margin-bottom:7px}
+.tag-list{display:flex;gap:7px;flex-wrap:wrap}
+.tag{padding:7px 11px;border-radius:9px;background:#0c0d13;border:1px solid var(--line);
+  font-size:12px;color:var(--muted)}
+.tag.active{background:rgba(91,127,255,.16);border-color:rgba(91,127,255,.55);color:#cfdaff;font-weight:700}
 
-        /* 主要操作大按鈕 (Min 48px) */
-        .btn { width: 100%; min-height: 48px; padding: 12px 16px; border: none; border-radius: var(--radius-md); font-size: 15px; font-weight: 800; color: #fff; cursor: pointer; transition: all 0.12s ease; display: flex; align-items: center; justify-content: center; gap: 8px; letter-spacing: 0.3px; }
-        .btn:active { transform: scale(0.98); opacity: 0.9; }
-        .btn-primary { background: var(--blue); }
-        .btn-success { background: var(--green); color: #07170a; }
-        .btn-purple { background: var(--purple); }
-        .btn-danger { background: var(--red); }
-        .btn-ghost { background: rgba(255,255,255,0.08); color: var(--text-secondary); }
+.form-panel{display:none}
+.form-panel.active{display:block}
 
-        /* 日誌篩選晶片加大 */
-        .filter-group { margin-bottom: 14px; }
-        .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
-        .filter-row:last-child { margin-bottom: 0; }
-        .filter-chip { min-height: 34px; background: rgba(255,255,255,0.03); color: var(--text-secondary); border: 1px solid var(--border); padding: 6px 16px; border-radius: 30px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
-        .filter-chip.active { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.2); }
-        .filter-chip.time-active { background: var(--blue-dim); color: var(--blue); border-color: rgba(91,127,255,0.2); }
-        .filter-chip.time-active.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+/* ── 日誌 ── */
+.log-list{display:flex;flex-direction:column}
+.log-item{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)}
+.log-item:last-child{border-bottom:0}
+.log-left{display:flex;align-items:center;gap:8px;flex:1;min-width:0;flex-wrap:wrap}
+.log-tag{font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:6px;flex:0 0 auto;letter-spacing:.03em}
+.log-tag.dose{background:rgba(91,127,255,.16);color:#a9bdff}
+.log-tag.weight{background:rgba(67,201,138,.15);color:#7fe0b0}
+.log-tag.side{background:rgba(240,160,75,.15);color:#f5c186}
+.log-time{font-size:11px;color:var(--muted2);flex:0 0 auto}
+.log-value{font-size:12.5px;color:#d6dae8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log-del{flex:0 0 auto;width:26px;height:26px;border-radius:8px;color:var(--muted2);font-size:12px;
+  border:1px solid var(--line);background:#0c0d13}
+.log-empty{text-align:center;color:var(--muted2);font-size:12.5px;padding:26px 0}
 
-        .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; padding-right: 2px; }
-        .log-item { background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
-        .log-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .log-tag { font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 30px; text-transform: uppercase; letter-spacing: 0.3px; }
-        .log-tag.dose { background: var(--blue-dim); color: var(--blue); }
-        .log-tag.dose .backfill-badge { background: var(--orange-dim); color: var(--orange); font-size: 8px; padding: 2px 6px; border-radius: 20px; margin-left: 4px; text-transform: none; }
-        .log-tag.weight { background: var(--green-dim); color: var(--green); }
-        .log-tag.side { background: var(--purple-dim); color: var(--purple); }
-        .log-time { font-size: 11px; color: var(--text-muted); font-weight: 500; }
-        .log-value { font-size: 13px; font-weight: 800; color: var(--text-primary); }
-        .log-del { min-width: 32px; min-height: 32px; background: none; border: none; color: var(--text-muted); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 6px; transition: all 0.15s; }
-        .log-del:active { color: var(--red); background: rgba(255,255,255,0.06); }
-        .log-empty { color: var(--text-muted); text-align: center; padding: 20px 0; font-size: 12px; }
+/* ── 週表 ── */
+.week-table{display:grid;grid-template-columns:repeat(5,1fr);gap:0;font-size:11.5px}
+.week-table .th{color:var(--muted2);font-size:10px;padding:0 0 7px;letter-spacing:.03em}
+.week-table .td{padding:8px 0;border-top:1px solid var(--line);color:#cfd3e2;font-weight:600;white-space:nowrap}
+.week-table .td.dim{color:var(--muted2);font-weight:500}
+.week-table .td.up{color:var(--green)}
+.week-table .td.down{color:var(--red)}
 
-        /* 工具列按鈕加大 (JSON, CSV, 匯入, 清空) */
-        .tool-btn { min-height: 34px; background: var(--surface-light); color: var(--text-secondary); border: 1px solid var(--border); padding: 6px 14px; border-radius: var(--radius-sm); font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.12s; display: inline-flex; align-items: center; justify-content: center; }
-        .tool-btn:active { background: rgba(255,255,255,0.08); transform: scale(0.97); }
-        .tool-btn.danger { color: var(--red); border-color: rgba(232,96,96,0.2); }
+/* ── 部位統計 ── */
+.site-rows{display:flex;flex-direction:column;gap:8px}
+.site-row{display:flex;align-items:center;gap:9px;font-size:11.5px}
+.site-row .nm{width:48px;color:var(--muted);flex:0 0 auto}
+.site-row .track{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.site-row .track i{display:block;height:100%;background:linear-gradient(90deg,#5b7fff,#a98bff);border-radius:99px}
+.site-row .n{width:18px;text-align:right;color:var(--muted2);flex:0 0 auto}
 
-        .mt-1 { margin-top: 10px; }
-        .mb-1 { margin-bottom: 10px; }
-        .flex { display: flex; justify-content: space-between; align-items: center; }
-        .text-muted { color: var(--text-muted); }
-        .text-small { font-size: 11px; }
-        .panel { display: none; }
-        .panel.open { display: block; }
-        .inline-flex { display: inline-flex; align-items: center; gap: 6px; }
+/* ── 底部導覽 ── */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(6,6,8,.2),rgba(6,6,8,.95) 45%);backdrop-filter:blur(14px)}
+.tabbar .inner{display:flex;width:100%;max-width:532px;background:#0e0f15;
+  border:1px solid var(--line);border-radius:18px;padding:6px}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;
+  border-radius:13px;color:var(--muted2);font-size:10px;font-weight:700;letter-spacing:.02em}
+.tabbar button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.active{color:#fff;background:rgba(255,255,255,.07)}
+.tabbar button.active svg{stroke:var(--blue2)}
 
-        .goal-block { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.05); }
-        .goal-block .goal-header { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-label); margin-bottom: 5px; }
-        .goal-block .goal-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 6px; overflow: hidden; }
-        .goal-block .goal-bar .fill { height: 100%; border-radius: 6px; transition: width 0.5s ease; background: linear-gradient(90deg, var(--blue), var(--green)); }
-        .goal-block .goal-sub { font-size: 11px; color: var(--text-muted); margin-top: 5px; }
-        .goal-block .goal-speed { font-size: 11px; font-weight: 700; margin-top: 6px; color: var(--text-secondary); }
-        .goal-block .goal-speed .up { color: var(--green); }
-        .goal-block .goal-speed .down { color: var(--red); }
-        .goal-block .goal-set { display: flex; gap: 6px; margin-top: 10px; }
-        .goal-block .goal-set .btn-goal { flex: 1; min-height: 42px; border: none; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; color: #fff; cursor: pointer; background: var(--blue); text-align: center; }
+/* ── 警示／提示 ── */
+.alert{display:none;gap:9px;align-items:flex-start;padding:12px 14px;border-radius:14px;
+  background:rgba(240,160,75,.11);border:1px solid rgba(240,160,75,.32);
+  font-size:12px;color:#ffd6a8;line-height:1.5;margin-bottom:12px}
+.alert.show{display:flex}
+.warn-strip{display:none;padding:10px 13px;border-radius:12px;margin-bottom:10px;
+  background:rgba(232,96,96,.1);border:1px solid rgba(232,96,96,.3);font-size:11.5px;color:#ffb0b0}
+.warn-strip.show{display:block}
 
-        .trend-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-        .trend-item { background: rgba(0,0,0,0.18); border-radius: var(--radius-sm); padding: 12px 6px; text-align: center; border: 1px solid rgba(255,255,255,0.03); }
-        .trend-item .label { font-size: 10px; color: var(--text-label); text-transform: uppercase; letter-spacing: 0.4px; }
-        .trend-item .number { font-size: 18px; font-weight: 800; margin-top: 3px; }
-        .trend-item .number.pk { color: var(--blue); }
-        .trend-item .number.weight { color: var(--orange); }
-        .trend-item .number.fat { color: var(--green); }
-        .trend-item .delta { font-size: 11px; font-weight: 700; }
-        .trend-item .delta.up { color: var(--green); }
-        .trend-item .delta.down { color: var(--red); }
-        .trend-item .delta.neutral { color: var(--text-muted); }
+/* ── 覆蓋層 ── */
+.overlay{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
+  padding:20px;background:rgba(4,4,8,.82);backdrop-filter:blur(8px)}
+.overlay.show{display:flex}
+.sheet{width:100%;max-width:400px;background:#111218;border:1px solid var(--line);
+  border-radius:22px;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+.sheet h2{font-size:17px;font-weight:800;margin-bottom:6px}
+.sheet p.desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:16px}
+.sheet .err{display:none;font-size:11.5px;color:#ff9d9d;margin-bottom:10px}
+.sheet .err.show{display:block}
+.sheet .acts{display:flex;gap:9px;margin-top:6px}
+.sheet .acts .btn{flex:1}
 
-        .insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-        .insight-box { background: rgba(0,0,0,0.18); border-radius: var(--radius-sm); padding: 14px 12px; border: 1px solid rgba(255,255,255,0.03); }
-        .insight-box .box-title { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-label); margin-bottom: 8px; }
-        .insight-box .row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
-        .insight-box .row:last-child { border-bottom: none; }
-        .insight-box .row .lbl { font-size: 11px; color: var(--text-muted); }
-        .insight-box .row .val { font-size: 12px; font-weight: 700; color: var(--text-primary); }
-        .insight-box .row .val.up { color: var(--green); }
-        .insight-box .row .val.down { color: var(--red); }
-        .insight-box .row .val.neutral { color: var(--text-muted); }
-
-        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-20px); background: rgba(16,16,24,0.96); backdrop-filter: blur(16px); color: #fff; padding: 12px 24px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 8px 32px rgba(0,0,0,0.6); opacity: 0; transition: opacity 0.3s ease, transform 0.3s ease; pointer-events: none; z-index: 3000; max-width: 90%; }
-        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-        .clear-confirm-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 4000; display: none; align-items: center; justify-content: center; padding: 24px; }
-        .clear-confirm-overlay.show { display: flex; }
-        .clear-confirm-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 30px 24px; max-width: 360px; width: 100%; text-align: center; box-shadow: var(--shadow); }
-        .clear-confirm-box .title { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
-        .clear-confirm-box .sub { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
-        .clear-confirm-box .btn-row { display: flex; gap: 10px; }
-        .clear-confirm-box .btn-row .btn { flex: 1; min-height: 44px; }
-
-        .welcome-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px; text-align: center; }
-        .welcome-overlay .logo { font-size: 42px; font-weight: 800; letter-spacing: 3px; color: #fff; opacity: 0.95; margin-bottom: 12px; }
-        .welcome-overlay p { color: var(--text-secondary); font-size: 15px; margin-bottom: 24px; max-width: 320px; line-height: 1.5; }
-        .welcome-overlay input { background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #fff; padding: 14px 20px; border-radius: var(--radius-sm); font-size: 18px; font-weight: 600; width: 100%; max-width: 300px; text-align: center; outline: none; }
-        .welcome-overlay input:focus { border-color: var(--border-focus); }
-        .welcome-overlay .btn { max-width: 300px; margin-top: 14px; min-height: 48px; }
-        .welcome-overlay .hint { font-size: 12px; color: var(--text-muted); margin-top: 14px; }
-
-        .setup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 24px; }
-        .setup-overlay.show { display: flex; }
-        .setup-modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px 24px 28px; max-width: 360px; width: 100%; box-shadow: var(--shadow); }
-        .setup-modal .modal-title { font-size: 22px; font-weight: 800; text-align: center; margin-bottom: 4px; }
-        .setup-modal .modal-sub { font-size: 13px; color: var(--text-secondary); text-align: center; margin-bottom: 20px; }
-        .setup-modal .field { margin-bottom: 16px; }
-        .setup-modal .field label { font-size: 11px; font-weight: 700; color: var(--text-label); text-transform: uppercase; letter-spacing: 0.4px; }
-        .setup-modal .field input { width: 100%; min-height: 46px; background: rgba(0,0,0,0.25); border: 1px solid var(--border); color: #fff; padding: 12px 14px; border-radius: var(--radius-sm); font-size: 18px; font-weight: 700; text-align: center; outline: none; }
-        .setup-modal .field input:focus { border-color: var(--border-focus); }
-        .setup-modal .field .unit { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 4px; }
-        .setup-modal .field .error { font-size: 11px; color: var(--red); margin-top: 4px; display: none; }
-        .setup-modal .field .error.show { display: block; }
-        .setup-modal .btn { margin-top: 8px; min-height: 46px; }
-
-        .card-title { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-label); }
-        .card-title .icon { font-size: 13px; color: var(--text-muted); }
-
-        @media (max-width:400px) {
-            .grid-2 { grid-template-columns: 1fr; }
-            .stats { gap: 6px; }
-            .stat .value { font-size: 16px; }
-            .card { padding: 18px 16px; }
-            .stat-row { grid-template-columns: 1fr 1fr; }
-            .trend-grid { grid-template-columns: 1fr 1fr; }
-            .tags { grid-template-columns: repeat(2,1fr); }
-            .insight-grid { grid-template-columns: 1fr; }
-        }
-        @media (min-width:600px) { .app { max-width: 520px; } }
-        @supports (padding:max(0px)) { body { padding-left:max(16px, env(safe-area-inset-left)); padding-right:max(16px, env(safe-area-inset-right)); padding-top:max(16px, env(safe-area-inset-top)); padding-bottom:max(16px, env(safe-area-inset-bottom)); } }
-    </style>
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,12px);z-index:90;
+  max-width:88vw;padding:11px 16px;border-radius:13px;background:rgba(24,26,35,.97);
+  border:1px solid var(--line);font-size:12.5px;color:#fff;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;text-align:center;line-height:1.4}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
 </head>
 <body>
 
-    <div class="toast" id="toast"></div>
+<!-- 首次歡迎 -->
+<div class="overlay" id="welcomeOverlay">
+  <div class="sheet">
+    <h2>歡迎使用 MOUNFLOW</h2>
+    <p class="desc">猛健樂（tirzepatide）的個人用藥記錄。資料只存在這台裝置的瀏覽器裡，不上傳、不連網。</p>
+    <div class="field">
+      <label>你的暱稱</label>
+      <input type="text" id="welcomeName" placeholder="例如：阿詮" maxlength="20">
+    </div>
+    <button class="btn" onclick="createFirstUser()">開始使用</button>
+  </div>
+</div>
 
-    <div class="clear-confirm-overlay" id="clearConfirmOverlay">
-        <div class="clear-confirm-box">
-            <div class="title">確定清空所有資料？</div>
-            <div class="sub">此操作無法復原，建議先匯出備份</div>
-            <div class="btn-row">
-                <button class="btn btn-ghost" onclick="closeClearConfirm()">取消</button>
-                <button class="btn btn-danger" onclick="confirmClearAll()">確定清空</button>
-            </div>
+<!-- 起始設定 -->
+<div class="overlay" id="setupOverlay">
+  <div class="sheet">
+    <h2>設定起始與目標</h2>
+    <p class="desc">起始體重會寫成第一筆紀錄，之後的減重進度都以它為基準。</p>
+    <div class="row2">
+      <div class="field"><label>起始體重 (kg)</label><input type="number" id="setupStartWeight" inputmode="decimal" step="0.1" placeholder="90.0"></div>
+      <div class="field"><label>目標體重 (kg)</label><input type="number" id="setupTargetWeight" inputmode="decimal" step="0.1" placeholder="75.0"></div>
+    </div>
+    <div class="err" id="setupError"></div>
+    <button class="btn" onclick="confirmSetup()">儲存並開始</button>
+  </div>
+</div>
+
+<!-- 目標修改 -->
+<div class="overlay" id="goalOverlay">
+  <div class="sheet">
+    <h2>修改目標體重</h2>
+    <p class="desc">只改目標，起始體重會自動用你最早的那筆紀錄。</p>
+    <div class="field"><label>目標體重 (kg)</label><input type="number" id="goalModalInput" inputmode="decimal" step="0.1"></div>
+    <div class="err" id="goalModalError"></div>
+    <div class="acts">
+      <button class="btn ghost" onclick="closeGoalModal()">取消</button>
+      <button class="btn" onclick="confirmGoalModal()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 清空確認 -->
+<div class="overlay" id="clearConfirmOverlay">
+  <div class="sheet">
+    <h2>清空所有資料？</h2>
+    <p class="desc">注射、體重、體感紀錄都會刪除（會先自動留一份備份，可用「還原」救回）。</p>
+    <div class="acts">
+      <button class="btn ghost" onclick="closeClearConfirm()">取消</button>
+      <button class="btn danger" onclick="confirmClearAll()">確定清空</button>
+    </div>
+  </div>
+</div>
+
+<!-- 主體 -->
+<div class="app" id="mainApp">
+  <div class="topbar">
+    <div class="brand">MOUNFLOW <span class="ver">v10.0</span></div>
+    <button class="user-pill" onclick="go('more')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+      <span id="userPillName">--</span>
+    </button>
+  </div>
+
+  <div class="warn-strip" id="storageWarn">目前處於無痕模式（或瀏覽器禁止儲存），關掉頁面資料就會消失。請用一般視窗開啟。</div>
+
+  <!-- ═══ 總覽 ═══ -->
+  <section class="view active" id="view-home">
+    <div class="card hero">
+      <div class="hero-top">
+        <div class="ring">
+          <svg width="104" height="104" viewBox="0 0 104 104">
+            <circle cx="52" cy="52" r="46" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/>
+            <circle id="heroRing" cx="52" cy="52" r="46" fill="none" stroke="url(#ringGrad)" stroke-width="7"
+                    stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/>
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#5b7fff"/><stop offset="1" stop-color="#43c98a"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="num"><b id="heroDays">--</b><i id="heroUnit">天</i></div>
         </div>
+        <div class="hero-info">
+          <div class="hero-kicker">下一針</div>
+          <div class="hero-state" id="heroState">尚無紀錄</div>
+        </div>
+      </div>
+      <div class="hero-meta" id="heroMeta">記錄第一針後，這裡會顯示倒數與部位建議。</div>
+      <button class="hero-cta" onclick="quickDose()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        記錄注射
+      </button>
     </div>
 
-    <div class="welcome-overlay" id="welcomeOverlay">
-        <div class="logo">MOUNFLOW</div>
-        <p>個人用藥記錄器<br>請輸入您的暱稱開始</p>
-        <input type="text" id="welcomeName" placeholder="暱稱" maxlength="20" autofocus>
-        <button class="btn btn-primary" onclick="createFirstUser()">開始使用</button>
-        <div class="hint">所有資料僅儲存於此瀏覽器</div>
+    <div class="alert" id="alertBanner">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:0 0 auto;margin-top:1px"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+      <span id="alertText"></span>
     </div>
 
-    <div class="setup-overlay" id="setupOverlay">
-        <div class="setup-modal">
-            <div class="modal-title">初始設定</div>
-            <div class="modal-sub">請輸入您的起始數據</div>
-            <div class="field">
-                <label>目前體重</label>
-                <input type="number" step="0.1" min="0" inputmode="decimal" id="setupStartWeight" autofocus>
-                <div class="unit">公斤 (kg)</div>
-                <div class="error" id="setupError">目標體重必須小於目前體重</div>
-            </div>
-            <div class="field">
-                <label>目標體重</label>
-                <input type="number" step="0.1" min="0" inputmode="decimal" id="setupTargetWeight">
-                <div class="unit">公斤 (kg)</div>
-            </div>
-            <button class="btn btn-primary" onclick="confirmSetup()">確認開始</button>
-        </div>
+    <div class="tiles">
+      <div class="tile"><div class="k">目前濃度</div><div class="v" id="tilePk">--</div><div class="s" id="tilePkSub">相對值</div></div>
+      <div class="tile"><div class="k">針筆剩餘</div><div class="v" id="tilePen">--</div><div class="s" id="tilePenSub">未設定筆</div></div>
+      <div class="tile"><div class="k">連續週數</div><div class="v" id="tileStreak">0<small>週</small></div><div class="s" id="tileStreakSub">本週已打</div></div>
     </div>
 
-    <div class="setup-overlay" id="goalOverlay" onclick="if(event.target===this) closeGoalModal()">
-        <div class="setup-modal">
-            <div class="modal-title" style="font-size:18px;">修改目標體重</div>
-            <div class="modal-sub">起始體重自動抓取第一筆紀錄</div>
-            <div class="field">
-                <label>目標體重</label>
-                <input type="number" step="0.1" min="0" inputmode="decimal" id="goalModalInput" autofocus>
-                <div class="unit">公斤 (kg)</div>
-                <div class="error" id="goalModalError">目標須小於起始體重</div>
-            </div>
-            <button class="btn btn-primary" onclick="confirmGoalModal()">儲存</button>
-            <button class="btn btn-ghost" style="margin-top:8px;" onclick="closeGoalModal()">取消</button>
+    <div class="card">
+      <div class="card-h">
+        <div>
+          <div class="card-title">血中濃度曲線（估算）</div>
+          <div class="card-sub" id="pkCardSub">單室模型・一階吸收</div>
         </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="pkChartHome"></canvas>
+        <div class="chart-tip" id="pkChartHomeTip"></div>
+      </div>
+      <div class="chart-note">按住圖表可查任一時間點的濃度。數值為模型估算的相對濃度，不是抽血檢驗值。</div>
     </div>
 
-    <div class="app" id="mainApp">
-        <!-- ─── 儀表板 ─── -->
-        <div class="card">
-            <div class="header">
-                <span class="brand">MOUNFLOW</span>
-                <span class="version" onclick="location.reload()">v9.16</span>
-            </div>
-            <div class="user-bar">
-                <select id="userSelect" onchange="switchUser(this.value)"></select>
-                <button class="btn-sm" onclick="addUser()">新增</button>
-                <button class="btn-sm danger" onclick="deleteUser()">刪除</button>
-            </div>
+    <div class="card">
+      <div class="card-h">
+        <div class="card-title">體重與目標</div>
+        <button class="chip" onclick="go('trends')">看趨勢</button>
+      </div>
+      <div class="rows">
+        <div class="row"><span class="k">目前體重</span><span class="v" id="homeWeight">--</span></div>
+        <div class="row"><span class="k">與上次相比</span><span class="v neutral" id="homeWeightDelta">--</span></div>
+      </div>
+      <div class="bar"><i id="homeGoalFill" style="width:0%"></i></div>
+      <div class="row" style="border:0;padding-top:0">
+        <span class="k" id="homeGoalSub">尚未設定目標</span>
+        <span class="v" id="homeGoalPct">0%</span>
+      </div>
+      <div class="chart-wrap" style="margin-top:6px">
+        <canvas id="weightSpark" style="height:64px"></canvas>
+      </div>
+      <div class="chart-note" id="homeEta">—</div>
+    </div>
+  </section>
 
-            <div class="stats">
-                <div class="stat"><div class="label">血藥濃度</div><div class="value blue" id="currentLevel">0.00 mg</div></div>
-                <div class="stat"><div class="label">針筆剩餘</div><div class="value orange" id="penRemain">-- mg</div></div>
-                <div class="stat"><div class="label">下劑倒數</div><div class="value purple" id="nextDoseCountdown">-- 天</div></div>
-            </div>
-
-            <div class="alert-banner" id="alertBanner"><span id="alertText"></span></div>
-
-            <div class="stat-row">
-                <div class="stat-mini"><div class="label">總注射</div><div class="value" style="color:var(--blue);" id="totalDoses">0</div></div>
-                <div class="stat-mini"><div class="label">總花費</div><div class="value" style="color:var(--orange);" id="totalCost">0</div></div>
-                <div class="stat-mini"><div class="label">平均劑量</div><div class="value" style="color:var(--purple);" id="avgDose">0 mg</div></div>
-            </div>
-
-            <div class="chart-container">
-                <canvas id="pkChart"></canvas>
-            </div>
-
-            <div class="site-stats">
-                <span class="label">注射部位</span>
-                <span class="site-pill">左腹 <span class="num" id="siteLeft">0</span></span>
-                <span class="site-pill">右腹 <span class="num" id="siteRight">0</span></span>
-                <span class="site-pill">大腿 <span class="num" id="siteLeg">0</span></span>
-                <span class="site-pill">手臂 <span class="num" id="siteArm">0</span></span>
-            </div>
-        </div>
-
-        <!-- ─── 輸入面板 ─── -->
-        <div class="card">
-            <div class="seg">
-                <button class="seg-btn active" onclick="switchTab('dose')" id="tabDose">注射</button>
-                <button class="seg-btn" onclick="switchTab('weight')" id="tabWeight">體組成</button>
-                <button class="seg-btn" onclick="switchTab('side')" id="tabSide">體感</button>
-            </div>
-
-            <div id="panelDose" class="panel open">
-                <div class="grid-2">
-                    <div class="field"><label>日期</label><input type="datetime-local" id="doseTime"></div>
-                    <div class="field"><label>劑量</label>
-                        <select id="doseMg">
-                            <option value="2.5">2.5 mg</option>
-                            <option value="5.0" selected>5.0 mg</option>
-                            <option value="7.5">7.5 mg</option>
-                            <option value="10.0">10.0 mg</option>
-                            <option value="12.5">12.5 mg</option>
-                            <option value="15.0">15.0 mg</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="field mb-1" style="margin-top:8px;"><label>部位</label>
-                    <select id="doseSite">
-                        <option value="左腹部">左腹部</option>
-                        <option value="右腹部">右腹部</option>
-                        <option value="左大腿">左大腿</option>
-                        <option value="右大腿">右大腿</option>
-                        <option value="手臂">手臂</option>
-                    </select>
-                </div>
-
-                <div class="field-row" style="margin-bottom:12px;">
-                    <input type="checkbox" id="isBackfill">
-                    <label for="isBackfill">此為補填記錄（以今日計算血藥濃度）</label>
-                </div>
-
-                <div class="pen-state" id="penState">
-                    <span class="label">使用中針筆</span>
-                    <span class="remain" id="penRemainLabel">剩餘 -- mg</span>
-                </div>
-                <div id="penNewGroup">
-                    <div class="grid-2">
-                        <div class="field"><label>新筆容量</label><input type="number" step="0.1" min="0" inputmode="decimal" id="penTotalCap"></div>
-                        <div class="field"><label>價格 (NTD)</label><input type="number" step="1" min="0" inputmode="numeric" id="penPrice"></div>
-                    </div>
-                    <div class="hint">輸入後自動記憶，直至容量歸零</div>
-                </div>
-                <button class="btn btn-primary mt-1" onclick="addDose()">儲存注射</button>
-            </div>
-
-            <div id="panelWeight" class="panel">
-                <div class="grid-2">
-                    <div class="field"><label>日期</label><input type="date" id="weightDate"></div>
-                    <div class="field"><label>體重 (kg)</label><input type="number" step="0.01" min="0" inputmode="decimal" id="weightVal"></div>
-                </div>
-                <div class="field mb-1" style="margin-top:8px;"><label>體脂率 (%)</label><input type="number" step="0.01" min="0" max="100" inputmode="decimal" id="pFat"></div>
-                <button class="btn btn-success mt-1" onclick="addWeight()">儲存體組成</button>
-            </div>
-
-            <div id="panelSide" class="panel">
-                <div class="text-muted text-small" style="margin-bottom:6px;">選擇今日體感（可複選）</div>
-                <div class="tags" id="sideTags">
-                    <button class="tag" data-tag="胃脹排空慢">胃脹排空慢</button>
-                    <button class="tag" data-tag="餐後頭痛">餐後頭痛</button>
-                    <button class="tag" data-tag="食慾極低">食慾極低</button>
-                    <button class="tag" data-tag="輕微飢餓">輕微飢餓</button>
-                    <button class="tag" data-tag="精神充沛">精神充沛</button>
-                    <button class="tag" data-tag="口乾需補水">口乾需補水</button>
-                </div>
-                <div class="field mb-1"><label>自訂體感</label><input type="text" id="customSide" placeholder="輸入您想記錄的體感"></div>
-                <button class="btn btn-purple mt-1" onclick="saveSide()">儲存體感</button>
-            </div>
-        </div>
-
-        <!-- ─── 趨勢摘要 + 四週總結 + 療程對比 ─── -->
-        <div class="card">
-            <div class="flex" style="margin-bottom:8px;">
-                <span class="card-title"><span class="icon">◆</span> 趨勢摘要</span>
-                <span class="text-muted text-small" id="trendUpdateTime">--</span>
-            </div>
-            <div class="trend-grid">
-                <div class="trend-item">
-                    <div class="label">體重</div>
-                    <div class="number weight" id="trendWeight">--</div>
-                    <div class="delta" id="trendWeightDelta">--</div>
-                </div>
-                <div class="trend-item">
-                    <div class="label">體脂率</div>
-                    <div class="number fat" id="trendFat">--</div>
-                    <div class="delta" id="trendFatDelta">--</div>
-                </div>
-                <div class="trend-item">
-                    <div class="label">血藥狀態</div>
-                    <div class="number pk" id="trendPk">--</div>
-                    <div class="delta neutral" id="trendPkDelta">--</div>
-                </div>
-            </div>
-
-            <div class="insight-grid" id="insightGrid">
-                <div class="insight-box">
-                    <div class="box-title">▣ 四週總結</div>
-                    <div class="row"><span class="lbl">總劑量</span><span class="val" id="i4wDose">-- mg</span></div>
-                    <div class="row"><span class="lbl">注射次數</span><span class="val" id="i4wCount">--</span></div>
-                    <div class="row"><span class="lbl">體重變化</span><span class="val" id="i4wWeight">--</span></div>
-                    <div class="row"><span class="lbl">平均濃度</span><span class="val" id="i4wAvgPk">-- mg</span></div>
-                </div>
-                <div class="insight-box">
-                    <div class="box-title">▣ 本次療程對比</div>
-                    <div class="row"><span class="lbl">已過天數</span><span class="val" id="iCycleDays">-- 天</span></div>
-                    <div class="row"><span class="lbl">體重變化</span><span class="val" id="iCycleWeight">--</span></div>
-                    <div class="row"><span class="lbl">濃度變化</span><span class="val" id="iCyclePk">--</span></div>
-                    <div class="row"><span class="lbl">目前濃度</span><span class="val" id="iCycleCurrentPk">-- mg</span></div>
-                </div>
-            </div>
-
-            <div class="goal-block" id="goalBlock">
-                <div class="goal-header">
-                    <span>目標體重 <span id="goalLabel" style="color:var(--text-primary);font-weight:700;">-- kg</span></span>
-                    <span id="goalPct" style="color:var(--text-muted);">0%</span>
-                </div>
-                <div class="goal-bar"><div class="fill" id="goalFill" style="width:0%;"></div></div>
-                <div class="goal-sub" id="goalSub">請先記錄體重，再設定目標</div>
-                <div class="goal-speed" id="goalSpeed">尚無數據</div>
-                <div class="goal-set">
-                    <button class="btn-goal" onclick="openGoalModal()">修改目標體重</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- ─── 日誌 ─── -->
-        <div class="card">
-            <div class="flex mb-1">
-                <span class="card-title"><span class="icon">◇</span> 日誌 <span id="logScopeLabel" style="font-weight:400;color:var(--text-muted);">(本週)</span></span>
-                <div class="inline-flex">
-                    <button class="tool-btn" onclick="exportJSON()">JSON</button>
-                    <button class="tool-btn" onclick="exportCSV()">CSV</button>
-                    <button class="tool-btn" onclick="document.getElementById('importFile').click()">匯入</button>
-                    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
-                    <button class="tool-btn danger" onclick="openClearConfirm()">清空</button>
-                </div>
-            </div>
-
-            <div class="filter-group">
-                <div class="filter-row" id="timeFilterRow">
-                    <button class="filter-chip time-active active" onclick="setTimeFilter('week',this)">本週</button>
-                    <button class="filter-chip time-active" onclick="setTimeFilter('month',this)">本月</button>
-                    <button class="filter-chip time-active" onclick="setTimeFilter('year',this)">今年</button>
-                </div>
-                <div class="filter-row" id="typeFilterRow">
-                    <button class="filter-chip active" onclick="setTypeFilter('all',this)">全部</button>
-                    <button class="filter-chip" onclick="setTypeFilter('dose',this)">注射</button>
-                    <button class="filter-chip" onclick="setTypeFilter('weight',this)">體組成</button>
-                    <button class="filter-chip" onclick="setTypeFilter('side',this)">體感</button>
-                </div>
-            </div>
-
-            <div class="log-list" id="logList"></div>
-        </div>
+  <!-- ═══ 記錄 ═══ -->
+  <section class="view" id="view-log">
+    <div class="segmented" id="logSeg">
+      <button data-form="dose" class="active" onclick="setLogForm('dose')">注射</button>
+      <button data-form="weight" onclick="setLogForm('weight')">體重</button>
+      <button data-form="side" onclick="setLogForm('side')">體感</button>
     </div>
 
-    <script>
-    'use strict';
+    <!-- 注射 -->
+    <div class="form-panel active" id="form-dose">
+      <div class="card">
+        <div class="row2">
+          <div class="field"><label>施打時間</label><input type="datetime-local" id="doseTime"></div>
+          <div class="field"><label>劑量 (mg)</label><input type="number" id="doseMg" inputmode="decimal" step="0.5" placeholder="5"></div>
+        </div>
+        <div class="mg-chips" id="mgChips">
+          <button data-mg="2.5" onclick="pickMg(2.5)">2.5</button>
+          <button data-mg="5" onclick="pickMg(5)">5</button>
+          <button data-mg="7.5" onclick="pickMg(7.5)">7.5</button>
+          <button data-mg="10" onclick="pickMg(10)">10</button>
+          <button data-mg="12.5" onclick="pickMg(12.5)">12.5</button>
+          <button data-mg="15" onclick="pickMg(15)">15</button>
+        </div>
+      </div>
 
-    // ============================================================
-    //  安全儲存層
-    // ============================================================
-    const LS = (function() {
-        let memoryStore = {};
-        let storageOK = true;
-        try {
-            const testKey = '__mf_test__';
-            localStorage.setItem(testKey, '1');
-            localStorage.removeItem(testKey);
-        } catch (err) {
-            storageOK = false;
+      <div class="card">
+        <div class="card-h"><div class="card-title">注射部位</div><div class="card-sub">點人體圖選</div></div>
+        <div class="bm-row">
+          <svg class="bodymap" viewBox="0 0 120 170">
+            <g fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1.7" stroke-linecap="round">
+              <circle cx="60" cy="19" r="12"/>
+              <path d="M46 33h28c5 0 8 3 8 9v40c0 6-3 9-8 9H46c-5 0-8-3-8-9V42c0-6 3-9 8-9z"/>
+              <path d="M38 47 25 84" stroke-width="9"/>
+              <path d="M82 47 95 84" stroke-width="9"/>
+              <path d="M52 96 49 152" stroke-width="12"/>
+              <path d="M68 96 71 152" stroke-width="12"/>
+            </g>
+            <circle class="site-dot" data-site="左腹部" cx="46" cy="66" r="7" onclick="selectSite('左腹部')"/>
+            <circle class="site-dot" data-site="右腹部" cx="74" cy="66" r="7" onclick="selectSite('右腹部')"/>
+            <circle class="site-dot" data-site="左手臂" cx="29" cy="72" r="6.5" onclick="selectSite('左手臂')"/>
+            <circle class="site-dot" data-site="右手臂" cx="91" cy="72" r="6.5" onclick="selectSite('右手臂')"/>
+            <circle class="site-dot" data-site="左大腿" cx="52" cy="118" r="7" onclick="selectSite('左大腿')"/>
+            <circle class="site-dot" data-site="右大腿" cx="68" cy="118" r="7" onclick="selectSite('右大腿')"/>
+          </svg>
+          <div class="bm-caption" id="siteCaption">尚未選部位<br>建議：<b>--</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><div class="card-title" id="penStateTitle">針筆</div><div class="card-sub" id="penStateSub">--</div></div>
+        <div id="penUsedBox" style="display:none">
+          <div class="muted" id="penUsedText"></div>
+        </div>
+        <div id="penNewGroup">
+          <div class="row2">
+            <div class="field"><label>新筆總容量 (mg)</label><input type="number" id="penTotalCap" inputmode="decimal" step="0.5" placeholder="例如 20"></div>
+            <div class="field"><label>這支筆價格 (元)</label><input type="number" id="penPrice" inputmode="decimal" step="1" placeholder="選填"></div>
+          </div>
+          <div class="muted">填了容量就能算剩餘量；價格只用來算每 mg 成本，可以不填。</div>
+        </div>
+        <div class="hr"></div>
+        <label class="check"><input type="checkbox" id="isBackfill"> 補填（時間填過去、但實際現在才記錄）</label>
+      </div>
+
+      <button class="btn" onclick="addDose()">儲存注射紀錄</button>
+      <div style="height:12px"></div>
+    </div>
+
+    <!-- 體重 -->
+    <div class="form-panel" id="form-weight">
+      <div class="card">
+        <div class="row2">
+          <div class="field"><label>日期</label><input type="date" id="weightDate"></div>
+          <div class="field"><label>體重 (kg)</label><input type="number" id="weightVal" inputmode="decimal" step="0.1" placeholder="88.5"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>體脂率 (%)</label><input type="number" id="pFat" inputmode="decimal" step="0.1" placeholder="選填"></div>
+          <div class="field"><label>腰圍 (cm)</label><input type="number" id="waist" inputmode="decimal" step="0.5" placeholder="選填"></div>
+        </div>
+        <div class="muted">同一天再存一次會覆蓋當天舊值，不用先刪。</div>
+      </div>
+      <button class="btn" onclick="addWeight()">儲存體重紀錄</button>
+      <div style="height:12px"></div>
+    </div>
+
+    <!-- 體感 -->
+    <div class="form-panel" id="form-side">
+      <div class="card">
+        <div class="field" style="margin-bottom:11px">
+          <label>今天整體感受</label>
+          <div class="sev-row" id="sevRow">
+            <button data-sev="0" onclick="setSeverity(0)">無</button>
+            <button data-sev="1" class="active" onclick="setSeverity(1)">輕</button>
+            <button data-sev="2" onclick="setSeverity(2)">中</button>
+            <button data-sev="3" onclick="setSeverity(3)">重</button>
+          </div>
+        </div>
+        <div class="tag-group" id="sideTags"></div>
+        <div class="field" style="margin-top:14px">
+          <label>其他（自行輸入，可留空）</label>
+          <input type="text" id="customSide" placeholder="例如：打針處微紅" maxlength="20">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>備註</label>
+          <textarea id="sideNote" placeholder="這週的狀況、劑量調整原因、漏打…" maxlength="300"></textarea>
+        </div>
+      </div>
+      <button class="btn" onclick="saveSide()">儲存體感紀錄</button>
+      <div style="height:12px"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <div class="card-title">最近紀錄</div>
+        <div class="card-sub" id="logCount">--</div>
+      </div>
+      <div class="chips" id="logRangeChips">
+        <button class="chip active" data-range="week" onclick="setLogRange('week')">本週</button>
+        <button class="chip" data-range="month" onclick="setLogRange('month')">本月</button>
+        <button class="chip" data-range="all" onclick="setLogRange('all')">全部</button>
+      </div>
+      <div class="chips" id="logTypeChips" style="margin-bottom:6px">
+        <button class="chip active" data-type="all" onclick="setLogType('all')">全部</button>
+        <button class="chip" data-type="dose" onclick="setLogType('dose')">注射</button>
+        <button class="chip" data-type="weight" onclick="setLogType('weight')">體重</button>
+        <button class="chip" data-type="side" onclick="setLogType('side')">體感</button>
+      </div>
+      <div class="log-list" id="logList"></div>
+    </div>
+  </section>
+
+  <!-- ═══ 趨勢 ═══ -->
+  <section class="view" id="view-trends">
+    <div class="chips" id="trendRangeChips">
+      <button class="chip active" data-days="30" onclick="setTrendRange(30)">30 天</button>
+      <button class="chip" data-days="90" onclick="setTrendRange(90)">90 天</button>
+      <button class="chip" data-days="0" onclick="setTrendRange(0)">全部</button>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <div>
+          <div class="card-title">體重趨勢</div>
+          <div class="card-sub" id="weightChartSub">—</div>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="weightChart"></canvas></div>
+      <div class="chart-note">底部短刻度是打針日，顏色依劑量深淺不同；綠色虛線是目標體重。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <div>
+          <div class="card-title">血中濃度（估算）</div>
+          <div class="card-sub">現在 <b id="trendPkNow">--</b></div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="pkChartTrend"></canvas>
+        <div class="chart-tip" id="pkChartTrendTip"></div>
+      </div>
+      <div class="chips" id="simChips" style="margin-top:11px;margin-bottom:0">
+        <span class="card-sub" style="align-self:center;margin-right:2px">模擬補一針</span>
+        <button class="chip active" data-sim="0" onclick="setSim(0)">關</button>
+        <button class="chip" data-sim="2.5" onclick="setSim(2.5)">2.5</button>
+        <button class="chip" data-sim="5" onclick="setSim(5)">5</button>
+        <button class="chip" data-sim="7.5" onclick="setSim(7.5)">7.5</button>
+        <button class="chip" data-sim="10" onclick="setSim(10)">10</button>
+      </div>
+      <div class="chart-note" id="trendPkNote">—</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div class="card-title">每週回顧</div><div class="card-sub">近 6 週</div></div>
+      <div class="week-table" id="weekTable"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <div class="card-title">部位輪替</div>
+        <div class="card-sub" id="siteSuggestLine">--</div>
+      </div>
+      <div class="site-rows" id="siteStats"></div>
+      <div class="chart-note">同一個點至少隔 4 週再打，能減少皮下硬塊與吸收不穩。</div>
+    </div>
+  </section>
+
+  <!-- ═══ 更多 ═══ -->
+  <section class="view" id="view-more">
+    <div class="card">
+      <div class="card-h"><div class="card-title">使用者</div></div>
+      <div class="field" style="margin-bottom:10px">
+        <select id="userSelect" onchange="switchUser(this.value)"></select>
+      </div>
+      <div class="row2">
+        <button class="btn ghost sm" onclick="addUser()">新增使用者</button>
+        <button class="btn ghost sm" onclick="deleteUser()">刪除目前使用者</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div class="card-title">目標體重</div><div class="card-sub" id="goalNow">--</div></div>
+      <button class="btn ghost" onclick="openGoalModal()">修改目標</button>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div class="card-title">累計統計</div></div>
+      <div class="rows">
+        <div class="row"><span class="k">注射次數</span><span class="v" id="statDoses">0 次</span></div>
+        <div class="row"><span class="k">累計劑量</span><span class="v" id="statMg">0 mg</span></div>
+        <div class="row"><span class="k">筆的花費</span><span class="v" id="statCost">0 元</span></div>
+        <div class="row"><span class="k">每 mg 成本</span><span class="v" id="statPerMg">--</span></div>
+        <div class="row"><span class="k">總減重</span><span class="v" id="statLoss">--</span></div>
+        <div class="row"><span class="k">紀錄總筆數</span><span class="v" id="statTotal">0</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div class="card-title">資料</div><div class="card-sub">都存在這台裝置</div></div>
+      <div class="row2" style="margin-bottom:10px">
+        <button class="btn ghost sm" onclick="exportJSON()">匯出 JSON</button>
+        <button class="btn ghost sm" onclick="exportCSV()">匯出 CSV</button>
+      </div>
+      <div class="row2" style="margin-bottom:10px">
+        <label class="btn ghost sm" style="margin:0">
+          匯入 JSON
+          <input type="file" id="importFile" accept=".json,application/json" onchange="importData(event)" style="display:none">
+        </label>
+        <button class="btn ghost sm" id="restoreBtn" onclick="restoreBackup()" style="display:none">還原備份</button>
+      </div>
+      <button class="btn danger sm" onclick="openClearConfirm()">清空所有資料</button>
+      <div class="muted" style="margin-top:10px">匯入或清空前會自動存一份快照。CSV 可以直接給醫師看。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div class="card-title">打針提醒</div><div class="card-sub" id="notifState">未啟用</div></div>
+      <div class="row2">
+        <div class="field" style="margin:0"><label>預計打針時間</label><input type="time" id="reminderTime" value="20:00"></div>
+        <button class="btn ghost sm" style="align-self:flex-end;margin-bottom:0" onclick="enableNotify()">啟用通知</button>
+      </div>
+      <div class="muted" style="margin-top:10px">瀏覽器通知只在這個頁面開著時有效；關掉頁面不會響，這是網頁版先天限制。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div class="card-title">關於</div><div class="card-sub">v10.0</div></div>
+      <div class="muted" style="line-height:1.7">
+        藥動模型：單室模型＋一階吸收，半衰期 5 天、達峰約 2.3 天，參數取自 tirzepatide 標籤的族群平均值。<br>
+        濃度的單位是「相對濃度」，不是 mg/L 檢驗值，也不能拿來推論療效。<br><br>
+        本工具只做個人記錄，不是醫療器材，不提供診斷、劑量建議或停藥判斷。劑量調整、副作用處理請依醫師指示；若出現嚴重症狀請直接就醫。<br><br>
+        想當 App 用：用 Safari 開這個檔案 → 分享 → 加入主畫面，就會全螢幕開啟、資料也留在本機。
+      </div>
+    </div>
+    <div style="height:8px"></div>
+  </section>
+
+  <nav class="tabbar">
+    <div class="inner">
+      <button data-view="home" class="active" onclick="go('home')">
+        <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>
+        總覽
+      </button>
+      <button data-view="log" onclick="go('log')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>
+        記錄
+      </button>
+      <button data-view="trends" onclick="go('trends')">
+        <svg viewBox="0 0 24 24"><path d="M4 18V9M10 18V5M16 18v-6M22 18H2"/></svg>
+        趨勢
+      </button>
+      <button data-view="more" onclick="go('more')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18" r="1.6"/></svg>
+        更多
+      </button>
+    </div>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ═══════════════ 安全儲存層 ═══════════════ */
+const LS = (function() {
+    let memoryStore = {};
+    let storageOK = true;
+    try {
+        localStorage.setItem('__mf_test__', '1');
+        localStorage.removeItem('__mf_test__');
+    } catch (err) { storageOK = false; }
+    return {
+        get(key) {
+            if (storageOK) { try { return localStorage.getItem(key); } catch (err) { storageOK = false; } }
+            return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        },
+        set(key, value) {
+            if (storageOK) { try { localStorage.setItem(key, value); return; } catch (err) { storageOK = false; } }
+            memoryStore[key] = value;
+        },
+        remove(key) {
+            if (storageOK) { try { localStorage.removeItem(key); return; } catch (err) { storageOK = false; } }
+            delete memoryStore[key];
+        },
+        isPersistent() { return storageOK; }
+    };
+})();
+
+window.addEventListener('error', function(e) { try { showToast('錯誤：' + (e.message || '未知')); } catch (err) {} });
+
+/* ═══════════════ 核心狀態 ═══════════════ */
+const STORAGE_KEY = 'mf_users_v9';       // 沿用舊 key，v9 的資料直接接得上
+let users = [];
+try { users = JSON.parse(LS.get(STORAGE_KEY) || '[]'); } catch (err) { users = []; }
+if (!Array.isArray(users)) users = [];
+let currentUser = LS.get('mf_current_user') || null;
+if (users.length && (!currentUser || users.indexOf(currentUser) < 0)) {
+    currentUser = users[0];
+    LS.set('mf_current_user', currentUser);
+}
+
+let doses = [], weights = [], sides = [];
+let pendingSite = null;
+let selectedTags = [];
+let sideSeverity = 1;
+let logRange = 'week';
+let logType = 'all';
+let trendDays = 30;
+let currentView = 'home';
+let notifGranted = false;
+let simMg = 0;                 // 趨勢頁的「如果現在補一針」模擬劑量
+let lastAlert = false;
+
+const SITE_LIST = ['左腹部', '右腹部', '左大腿', '右大腿', '左手臂', '右手臂'];
+const SIDE_TAG_GROUPS = [
+    { title: '腸胃', tags: ['噁心', '嘔吐', '便秘', '腹瀉', '胃脹', '胃食道逆流', '食慾很差'] },
+    { title: '全身', tags: ['疲倦', '頭痛', '頭暈', '口乾', '注射處紅腫'] },
+    { title: '其他', tags: ['輕微飢餓', '精神很好', '睡不好'] }
+];
+
+function getUserKey(type) { return 'mf_' + currentUser + '_' + type; }
+
+function readArray(key) {
+    try {
+        const v = JSON.parse(LS.get(key) || '[]');
+        return Array.isArray(v) ? v : [];
+    } catch (err) { return []; }
+}
+
+function saveAll() {
+    if (!currentUser) return;
+    LS.set(getUserKey('doses'), JSON.stringify(doses));
+    LS.set(getUserKey('weights'), JSON.stringify(weights));
+    LS.set(getUserKey('sides'), JSON.stringify(sides));
+}
+
+/* ═══════════════ 日期工具 ═══════════════ */
+function pad2(n) { return String(n).padStart(2, '0'); }
+function todayLocalISO() {
+    const d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function nowLocalInput() {
+    const d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+        'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+// 'YYYY-MM-DD' → 當地中午，避免純日期被當成 UTC 午夜而位移
+function dateToLocalTime(dateStr) {
+    const parts = String(dateStr).split('-').map(Number);
+    if (parts.length === 3 && parts.every(function(n) { return !isNaN(n); })) {
+        return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0).getTime();
+    }
+    const t = new Date(dateStr).getTime();
+    return isNaN(t) ? Date.now() : t;
+}
+function fmtMD(ts) { const d = new Date(ts); return (d.getMonth() + 1) + '/' + d.getDate(); }
+function fmtDateTime(ts) {
+    const d = new Date(ts);
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function escapeHTML(s) {
+    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return map[c]; });
+}
+
+/* ═══════════════ 藥動模型（沿用 v9 參數） ═══════════════ */
+const KA = 0.04;          // 吸收速率常數（1/h）
+const KE = 0.00578;       // 排除速率常數（1/h）≈ 半衰期 5 天
+const THRESHOLD = 1.5;    // 低於此值視為濃度不足
+
+function calcConcentration(doseMg, hoursAfter) {
+    if (hoursAfter < 0) return 0;
+    return Math.max(0, doseMg * (KA / (KA - KE)) * (Math.exp(-KE * hoursAfter) - Math.exp(-KA * hoursAfter)));
+}
+function getEffectiveTime(d) { return d.effectiveTime || d.time; }
+
+let _prepCache = { sig: null, list: [], ver: 0 };
+function getPreparedDoses() {
+    let sig = doses.length + '|';
+    for (let i = 0; i < doses.length; i++) {
+        const d = doses[i];
+        sig += (d.id || 0) + ':' + d.mg + ':' + getEffectiveTime(d) + ';';
+    }
+    if (_prepCache.sig === sig) return _prepCache.list;
+    const list = doses.filter(function(d) { return d.mg > 0; })
+        .map(function(d) { return { eff: getEffectiveTime(d), a: d.mg * (KA / (KA - KE)) }; })
+        .sort(function(x, y) { return x.eff - y.eff; });
+    _prepCache = { sig: sig, list: list, ver: _prepCache.ver + 1 };
+    return list;
+}
+
+let _pkMemo = { ver: -1, bucket: 0, val: 0 };
+function getCurrentPk() {
+    const now = Date.now();
+    const bucket = Math.floor(now / 30000);
+    const prof = getPreparedDoses();
+    if (_pkMemo.ver === _prepCache.ver && _pkMemo.bucket === bucket) return _pkMemo.val;
+    let total = 0;
+    for (let i = 0; i < prof.length; i++) {
+        const p = prof[i];
+        if (now >= p.eff) {
+            const hrs = (now - p.eff) / 3600000;
+            total += p.a * (Math.exp(-KE * hrs) - Math.exp(-KA * hrs));
         }
-        return {
-            get(key) {
-                if (storageOK) {
-                    try { return localStorage.getItem(key); } catch (err) { storageOK = false; }
-                }
-                return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
-            },
-            set(key, value) {
-                if (storageOK) {
-                    try { localStorage.setItem(key, value); return; } catch (err) { storageOK = false; }
-                }
-                memoryStore[key] = value;
-            },
-            remove(key) {
-                if (storageOK) {
-                    try { localStorage.removeItem(key); return; } catch (err) { storageOK = false; }
-                }
-                delete memoryStore[key];
-            },
-            isPersistent() { return storageOK; }
-        };
-    })();
-
-    window.addEventListener('error', function(e) {
-        showToastSafe('錯誤：' + (e.message || '未知'));
-    });
-    function showToastSafe(msg) {
-        try { showToast(msg); } catch (err) { /* ignore */ }
     }
+    _pkMemo = { ver: _prepCache.ver, bucket: bucket, val: total };
+    return total;
+}
 
-    // ============================================================
-    //  核心數據
-    // ============================================================
-    const STORAGE_KEY = 'mf_users_v9';
-    let users = JSON.parse(LS.get(STORAGE_KEY) || '[]');
-    let currentUser = LS.get('mf_current_user') || null;
-
-    if (users.length === 0) {
-        document.getElementById('welcomeOverlay').style.display = 'flex';
-        document.getElementById('mainApp').style.display = 'none';
-    } else {
-        document.getElementById('welcomeOverlay').style.display = 'none';
-        document.getElementById('mainApp').style.display = 'block';
-        if (!currentUser || !users.includes(currentUser)) {
-            currentUser = users[0];
-            LS.set('mf_current_user', currentUser);
+function getPkAtTime(targetTime) {
+    let total = 0;
+    const prof = getPreparedDoses();
+    for (let i = 0; i < prof.length; i++) {
+        const p = prof[i];
+        if (targetTime >= p.eff) {
+            const hrs = (targetTime - p.eff) / 3600000;
+            total += p.a * (Math.exp(-KE * hrs) - Math.exp(-KA * hrs));
         }
     }
+    return total;
+}
 
-    function getUserKey(type) { return `mf_${currentUser}_${type}`; }
-
-    let doses = [], weights = [], sides = [];
-
-    function loadUserData() {
-        doses = JSON.parse(LS.get(getUserKey('doses')) || '[]');
-        weights = JSON.parse(LS.get(getUserKey('weights')) || '[]');
-        sides = JSON.parse(LS.get(getUserKey('sides')) || '[]');
+let _crossMemo = { ver: -1, bucket: 0, val: null };
+function predictThresholdCross() {
+    if (!doses.length) return null;
+    getPreparedDoses();
+    const bucket = Math.floor(Date.now() / 300000);
+    if (_crossMemo.ver === _prepCache.ver && _crossMemo.bucket === bucket) return _crossMemo.val;
+    _crossMemo = { ver: _prepCache.ver, bucket: bucket, val: computeThresholdCross() };
+    return _crossMemo.val;
+}
+function computeThresholdCross() {
+    const now = Date.now();
+    if (getCurrentPk() <= THRESHOLD) return now;
+    const MAX_H = 24 * 30, STEP = 6;
+    const at = function(h) { return getPkAtTime(now + h * 3600000); };
+    let prevH = 0, hitH = null;
+    for (let h = STEP; h <= MAX_H; h += STEP) {
+        if (at(h) <= THRESHOLD) { hitH = h; break; }
+        prevH = h;
     }
-    if (users.length > 0 && currentUser) loadUserData();
-
-    let currentTimeFilter = 'week';
-    let currentTypeFilter = 'all';
-    let selectedTags = [];
-    let notificationPermission = false;
-
-    // ============================================================
-    //  時間範圍
-    // ============================================================
-    function getTimeRange() {
-        const now = new Date();
-        const startOfWeek = new Date(now);
-        startOfWeek.setDate(now.getDate() - now.getDay() + 1);
-        startOfWeek.setHours(0,0,0,0);
-        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-        const startOfYear = new Date(now.getFullYear(), 0, 1);
-        switch(currentTimeFilter) {
-            case 'week': return { start: startOfWeek.getTime(), label: '本週' };
-            case 'month': return { start: startOfMonth.getTime(), label: '本月' };
-            case 'year': return { start: startOfYear.getTime(), label: '今年' };
-            default: return { start: 0, label: '全部' };
-        }
+    if (hitH === null) return null;
+    let lo = prevH, hi = hitH;
+    for (let i = 0; i < 30; i++) {
+        const mid = (lo + hi) / 2;
+        if (at(mid) > THRESHOLD) lo = mid; else hi = mid;
     }
-    function getTimeLabel() {
-        const map = { week: '本週', month: '本月', year: '今年' };
-        return map[currentTimeFilter] || '全部';
-    }
+    return now + hi * 3600000;
+}
 
-    // ============================================================
-    //  藥動學參數
-    // ============================================================
-    const KA = 0.04;
-    const KE = 0.00578;
-    const THRESHOLD = 1.5;
-
-    function calcConcentration(doseMg, hoursAfter) {
-        if (hoursAfter < 0) return 0;
-        return Math.max(0, doseMg * (KA / (KA - KE)) * (Math.exp(-KE * hoursAfter) - Math.exp(-KA * hoursAfter)));
+/* ═══════════════ 領域計算 ═══════════════ */
+function getLastDose() {
+    let best = null, bestT = 0;
+    for (let i = 0; i < doses.length; i++) {
+        const t = getEffectiveTime(doses[i]);
+        if (t > bestT) { bestT = t; best = doses[i]; }
     }
+    return best ? { dose: best, time: bestT } : null;
+}
 
-    function getEffectiveTime(d) {
-        return d.effectiveTime || d.time;
-    }
+function nextShotInfo() {
+    const last = getLastDose();
+    if (!last) return null;
+    const due = last.time + 7 * 86400000;
+    return { last: last, due: due, daysLeft: (due - Date.now()) / 86400000 };
+}
 
-    function getCurrentPk() {
-        const now = Date.now();
-        let total = 0;
-        for (const d of doses) {
-            const effTime = getEffectiveTime(d);
-            if (now >= effTime) {
-                const hrs = (now - effTime) / 3600000;
-                total += calcConcentration(d.mg, hrs);
-            }
-        }
-        return total;
+function getSiteSuggestion() {
+    const lastUsed = {};
+    SITE_LIST.forEach(function(s) { lastUsed[s] = null; });
+    for (let i = 0; i < doses.length; i++) {
+        const d = doses[i];
+        if (!(d.site in lastUsed)) continue;
+        const t = getEffectiveTime(d);
+        if (lastUsed[d.site] === null || t > lastUsed[d.site]) lastUsed[d.site] = t;
     }
+    let best = null, bestT = Infinity;
+    for (let i = 0; i < SITE_LIST.length; i++) {
+        const s = SITE_LIST[i];
+        const t = lastUsed[s] === null ? -Infinity : lastUsed[s];
+        if (t < bestT) { bestT = t; best = s; }
+    }
+    if (!best) return null;
+    return { site: best, days: bestT === -Infinity ? null : (Date.now() - bestT) / 86400000 };
+}
 
-    function getPkAtTime(targetTime) {
-        let total = 0;
-        for (const d of doses) {
-            const effTime = getEffectiveTime(d);
-            if (targetTime >= effTime) {
-                const hrs = (targetTime - effTime) / 3600000;
-                total += calcConcentration(d.mg, hrs);
-            }
-        }
-        return total;
-    }
+function getSiteStats() {
+    const count = {};
+    SITE_LIST.forEach(function(s) { count[s] = 0; });
+    doses.forEach(function(d) { if (count[d.site] !== undefined) count[d.site]++; });
+    return count;
+}
 
-    function getPeakForDose(doseMg) {
-        const tPeak = Math.log(KA/KE) / (KA - KE);
-        return doseMg * (KA / (KA - KE)) * (Math.exp(-KE * tPeak) - Math.exp(-KA * tPeak));
-    }
+function getSortedWeights() { return weights.slice().sort(function(a, b) { return a.time - b.time; }); }
+function getStartWeight() { const s = getSortedWeights(); return s.length ? s[0].val : null; }
+function getLatestWeight() { const s = getSortedWeights(); return s.length ? s[s.length - 1] : null; }
 
-    function predictThresholdCross() {
-        if (doses.length === 0) return null;
-        const now = Date.now();
-        const currentConc = getCurrentPk();
-        if (currentConc <= THRESHOLD) return now;
-
-        let hrs = 0;
-        let conc = currentConc;
-        while (conc > THRESHOLD && hrs < 240) {
-            hrs += 0.5;
-            conc = 0;
-            for (const d of doses) {
-                const effTime = getEffectiveTime(d);
-                const hrsAfter = (now - effTime) / 3600000 + hrs;
-                conc += calcConcentration(d.mg, hrsAfter);
-            }
-        }
-        if (conc <= THRESHOLD) {
-            return now + hrs * 3600000;
-        }
-        return null;
-    }
-
-    // ============================================================
-    //  瀏覽器推播
-    // ============================================================
-    function requestNotification() {
-        if (!('Notification' in window)) return;
-        if (Notification.permission === 'granted') {
-            notificationPermission = true;
-            return;
-        }
-        if (Notification.permission === 'denied') return;
-        Notification.requestPermission().then(perm => {
-            notificationPermission = perm === 'granted';
-        });
-    }
-
-    function sendNotification(title, body) {
-        if (!notificationPermission) return;
-        try {
-            new Notification(title, { body, icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">💊</text></svg>' });
-        } catch(e) { /* ignore */ }
-    }
-
-    // ============================================================
-    //  清空確認面板
-    // ============================================================
-    function openClearConfirm() {
-        document.getElementById('clearConfirmOverlay').classList.add('show');
-    }
-    function closeClearConfirm() {
-        document.getElementById('clearConfirmOverlay').classList.remove('show');
-    }
-    function confirmClearAll() {
-        closeClearConfirm();
-        doses = []; weights = []; sides = [];
-        saveAll();
-        showToast('已清空所有資料');
-        refresh();
-    }
-
-    // ============================================================
-    //  使用者管理
-    // ============================================================
-    function createFirstUser() {
-        const name = document.getElementById('welcomeName').value.trim();
-        if (!name) { showToast('請輸入暱稱'); return; }
-        if (users.includes(name)) { showToast('名稱已存在'); return; }
-        users = [name];
-        LS.set(STORAGE_KEY, JSON.stringify(users));
-        currentUser = name;
-        LS.set('mf_current_user', name);
-        doses = []; weights = []; sides = [];
-        saveAll();
-        document.getElementById('welcomeOverlay').style.display = 'none';
-        document.getElementById('mainApp').style.display = 'block';
-        setDefaultDates();
-        bindTags();
-        document.getElementById('setupOverlay').classList.add('show');
-        document.getElementById('setupStartWeight').focus();
-        requestNotification();
-    }
-
-    function confirmSetup() {
-        const start = parseFloat(document.getElementById('setupStartWeight').value);
-        const target = parseFloat(document.getElementById('setupTargetWeight').value);
-        const errorEl = document.getElementById('setupError');
-        if (isNaN(start) || start <= 0 || start > 400) { errorEl.textContent = '請輸入有效體重'; errorEl.classList.add('show'); return; }
-        if (isNaN(target) || target <= 0 || target > 400) { errorEl.textContent = '請輸入有效目標'; errorEl.classList.add('show'); return; }
-        if (target >= start) { errorEl.textContent = '目標須小於目前體重'; errorEl.classList.add('show'); return; }
-        errorEl.classList.remove('show');
-        const today = new Date().toISOString().slice(0,10);
-        weights.push({ id: Date.now(), date: today, val: start, extra: { pFat: null }, time: Date.now() });
-        weights.sort((a,b) => a.time - b.time);
-        LS.set(`mf_${currentUser}_goal`, JSON.stringify({ start, target }));
-        saveAll();
-        document.getElementById('setupOverlay').classList.remove('show');
-        showToast(`歡迎，${currentUser}！`);
-        refresh();
-        switchTab('dose');
-    }
-
-    function saveAll() {
-        if (!currentUser) return;
-        LS.set(getUserKey('doses'), JSON.stringify(doses));
-        LS.set(getUserKey('weights'), JSON.stringify(weights));
-        LS.set(getUserKey('sides'), JSON.stringify(sides));
-    }
-
-    function showToast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(el._timer);
-        el._timer = setTimeout(() => el.classList.remove('show'), 2500);
-    }
-
-    function renderUserSelect() {
-        const sel = document.getElementById('userSelect');
-        sel.innerHTML = users.map(u => `<option value="${u}" ${u===currentUser?'selected':''}>${u}</option>`).join('');
-    }
-
-    function switchUser(user) {
-        if (user === currentUser) return;
-        currentUser = user;
-        LS.set('mf_current_user', user);
-        loadUserData();
-        selectedTags = [];
-        document.querySelectorAll('#sideTags .tag').forEach(el => el.classList.remove('active'));
-        document.getElementById('customSide').value = '';
-        refresh();
-        showToast(`切換至「${user}」`);
-    }
-
-    function addUser() {
-        const name = prompt('請輸入新使用者名稱：');
-        if (!name) return;
-        if (users.includes(name)) { showToast('名稱已存在'); return; }
-        users.push(name);
-        LS.set(STORAGE_KEY, JSON.stringify(users));
-        renderUserSelect();
-        currentUser = name;
-        LS.set('mf_current_user', name);
-        doses = []; weights = []; sides = [];
-        saveAll();
-        selectedTags = [];
-        document.querySelectorAll('#sideTags .tag').forEach(el => el.classList.remove('active'));
-        document.getElementById('customSide').value = '';
-        document.getElementById('setupOverlay').classList.add('show');
-        document.getElementById('setupStartWeight').focus();
-        document.getElementById('setupStartWeight').value = '';
-        document.getElementById('setupTargetWeight').value = '';
-        document.getElementById('setupError').classList.remove('show');
-        setDefaultDates();
-        refresh();
-        showToast(`已新增「${name}」`);
-        requestNotification();
-    }
-
-    function deleteUser() {
-        if (users.length <= 1) { showToast('至少保留一位使用者'); return; }
-        if (!confirm(`確定刪除使用者「${currentUser}」及其所有資料？`)) return;
-        LS.remove(getUserKey('doses'));
-        LS.remove(getUserKey('weights'));
-        LS.remove(getUserKey('sides'));
-        users = users.filter(u => u !== currentUser);
-        LS.set(STORAGE_KEY, JSON.stringify(users));
-        const newUser = users[0];
-        LS.set('mf_current_user', newUser);
-        currentUser = newUser;
-        loadUserData();
-        selectedTags = [];
-        document.querySelectorAll('#sideTags .tag').forEach(el => el.classList.remove('active'));
-        document.getElementById('customSide').value = '';
-        renderUserSelect();
-        refresh();
-        showToast(`已切換至「${newUser}」`);
-    }
-
-    function switchTab(tab) {
-        ['dose','weight','side'].forEach(t => {
-            const panel = document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1));
-            const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
-            if (t === tab) { panel.classList.add('open'); btn.classList.add('active'); }
-            else { panel.classList.remove('open'); btn.classList.remove('active'); }
-        });
-        if (tab === 'dose') {
-            setTimeout(() => document.getElementById('doseTime').focus(), 100);
-        }
-    }
-
-    function getLocalDateTime() {
-        const now = new Date();
-        const offset = now.getTimezoneOffset();
-        const local = new Date(now.getTime() - offset * 60000);
-        return local.toISOString().slice(0, 16);
-    }
-
-    function setDefaultDates() {
-        document.getElementById('weightDate').value = new Date().toISOString().slice(0,10);
-        document.getElementById('doseTime').value = getLocalDateTime();
-        document.getElementById('isBackfill').checked = false;
-    }
-
-    function getStartWeight() {
-        if (weights.length === 0) return null;
-        const sorted = [...weights].sort((a,b) => a.time - b.time);
-        return sorted[0].val;
-    }
-
-    function openGoalModal() {
-        const start = getStartWeight();
-        if (start === null) { showToast('請先記錄至少一筆體重'); return; }
-        const goal = getGoal();
-        document.getElementById('goalModalInput').value = goal.target || '';
-        document.getElementById('goalModalError').classList.remove('show');
-        document.getElementById('goalOverlay').classList.add('show');
-        document.getElementById('goalModalInput').focus();
-    }
-
-    function closeGoalModal() {
-        document.getElementById('goalOverlay').classList.remove('show');
-    }
-
-    function confirmGoalModal() {
-        const target = parseFloat(document.getElementById('goalModalInput').value);
-        const start = getStartWeight();
-        const errorEl = document.getElementById('goalModalError');
-        if (start === null) { showToast('請先記錄至少一筆體重'); return; }
-        if (isNaN(target) || target <= 0) { errorEl.textContent = '請輸入有效的目標體重'; errorEl.classList.add('show'); return; }
-        if (target >= start) { errorEl.textContent = '目標須小於起始體重'; errorEl.classList.add('show'); return; }
-        errorEl.classList.remove('show');
-        LS.set(`mf_${currentUser}_goal`, JSON.stringify({ start, target }));
-        closeGoalModal();
-        showToast('目標已更新');
-        refresh();
-    }
-
-    function getGoal() {
-        const raw = LS.get(`mf_${currentUser}_goal`);
-        const start = getStartWeight();
-        if (raw) {
-            const parsed = JSON.parse(raw);
+function getGoal() {
+    const raw = LS.get('mf_' + currentUser + '_goal');
+    const start = getStartWeight();
+    if (raw) {
+        let parsed = null;
+        try { parsed = JSON.parse(raw); } catch (err) { parsed = null; }
+        if (parsed && parsed.target > 0) {
             if (start !== null && parsed.start !== start) {
-                const newGoal = { start, target: parsed.target };
-                LS.set(`mf_${currentUser}_goal`, JSON.stringify(newGoal));
-                return newGoal;
+                const fixed = { start: start, target: parsed.target };
+                LS.set('mf_' + currentUser + '_goal', JSON.stringify(fixed));
+                return fixed;
             }
             return parsed;
         }
-        if (start !== null) {
-            const target = Math.max(50, start - 10);
-            const newGoal = { start, target };
-            LS.set(`mf_${currentUser}_goal`, JSON.stringify(newGoal));
-            return newGoal;
-        }
-        return { start: 0, target: 0 };
     }
+    if (start !== null) {
+        const auto = { start: start, target: Math.max(50, Math.round((start - 10) * 10) / 10) };
+        LS.set('mf_' + currentUser + '_goal', JSON.stringify(auto));
+        return auto;
+    }
+    return { start: 0, target: 0 };
+}
+function setGoal(target) {
+    const start = getStartWeight();
+    LS.set('mf_' + currentUser + '_goal', JSON.stringify({ start: start, target: target }));
+}
 
-    function updateGoalProgress(currentWeight) {
-        const { start, target } = getGoal();
-        if (start === 0 || target === 0 || !currentWeight) {
-            document.getElementById('goalLabel').textContent = '-- kg';
-            document.getElementById('goalFill').style.width = '0%';
-            document.getElementById('goalPct').textContent = '0%';
-            document.getElementById('goalSub').textContent = '請先記錄體重，再設定目標';
-            document.getElementById('goalSpeed').textContent = '尚無數據';
-            return;
+// 近 21 天線性回歸 → 每週變化與達標日
+function weightTrend() {
+    const now = Date.now();
+    let pts = getSortedWeights().filter(function(w) { return w.time >= now - 21 * 86400000; });
+    if (pts.length < 3) pts = getSortedWeights();
+    if (pts.length < 2) return null;
+    const t0 = pts[0].time;
+    let sx = 0, sy = 0, sxx = 0, sxy = 0;
+    pts.forEach(function(p) {
+        const x = (p.time - t0) / 86400000;
+        sx += x; sy += p.val; sxx += x * x; sxy += x * p.val;
+    });
+    const n = pts.length;
+    const den = n * sxx - sx * sx;
+    if (!den) return null;
+    const slope = (n * sxy - sx * sy) / den;      // kg / 天
+    const latest = pts[pts.length - 1];
+    const goal = getGoal();
+    let eta = null, needKg = null;
+    if (goal.target > 0 && latest.val > goal.target) {
+        needKg = latest.val - goal.target;
+        if (slope < -0.005) eta = now + (needKg / -slope) * 86400000;
+    }
+    return { perWeek: slope * 7, eta: eta, needKg: needKg, latest: latest };
+}
+
+// 連續有打針的週數（本週還沒打不扣分）
+function streakWeeks() {
+    if (!doses.length) return 0;
+    const wk = function(ts) {
+        const d = new Date(ts); d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        return d.getTime();
+    };
+    const set = {};
+    doses.forEach(function(d) { set[wk(getEffectiveTime(d))] = true; });
+    let cur = wk(Date.now());
+    if (!set[cur]) cur -= 7 * 86400000;
+    let n = 0;
+    while (set[cur] && n < 520) { n++; cur -= 7 * 86400000; }
+    return n;
+}
+
+function weeksSummary(n) {
+    const wk = function(ts) {
+        const d = new Date(ts); d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        return d.getTime();
+    };
+    const rows = [];
+    let cur = wk(Date.now());
+    for (let i = 0; i < n; i++) {
+        const start = cur, end = cur + 7 * 86400000;
+        const ds = doses.filter(function(d) { const t = getEffectiveTime(d); return t >= start && t < end; });
+        const ws = weights.filter(function(w) { return w.time >= start && w.time < end; })
+            .sort(function(a, b) { return a.time - b.time; });
+        const ss = sides.filter(function(s) { return s.time >= start && s.time < end; });
+        rows.push({
+            start: start,
+            mg: ds.reduce(function(s, d) { return s + d.mg; }, 0),
+            count: ds.length,
+            avgW: ws.length ? ws.reduce(function(s, w) { return s + w.val; }, 0) / ws.length : null,
+            delta: ws.length > 1 ? ws[ws.length - 1].val - ws[0].val : null,
+            sides: ss.length
+        });
+        cur -= 7 * 86400000;
+    }
+    // 週變化：跟上一週的平均體重比（一週只量一次也看得出趨勢）
+    for (let i = 0; i < rows.length; i++) {
+        const prev = rows[i + 1];
+        if (rows[i].avgW != null && prev && prev.avgW != null) {
+            rows[i].delta = rows[i].avgW - prev.avgW;
         }
-        const total = start - target;
-        const current = start - currentWeight;
-        const pct = total > 0 ? Math.min(100, Math.max(0, (current / total) * 100)) : 0;
-        document.getElementById('goalLabel').textContent = `${target.toFixed(1)} kg (起始 ${start.toFixed(1)})`;
-        document.getElementById('goalFill').style.width = pct + '%';
-        document.getElementById('goalPct').textContent = pct.toFixed(0) + '%';
-        if (currentWeight <= target) {
-            document.getElementById('goalSub').textContent = `🎉 已達成目標！共減 ${current.toFixed(1)} kg`;
+    }
+    return rows;
+}
+
+function getActivePen() {
+    const sorted = doses.slice().sort(function(a, b) { return a.time - b.time; });
+    let pen = null, used = 0, counting = false;
+    for (let i = 0; i < sorted.length; i++) {
+        const d = sorted[i];
+        if (d.penTotalCap && d.penTotalCap > 0) { pen = d; used = 0; counting = true; }
+        if (counting) used += d.mg;
+    }
+    if (!pen) return { active: false, cap: 0, price: 0, remain: 0 };
+    const remain = Math.max(0, pen.penTotalCap - used);
+    return { active: remain > 0, cap: pen.penTotalCap, price: pen.penPrice || 0, remain: remain };
+}
+
+function doseColor(mg) {
+    if (mg <= 2.5) return '#7c8ba1';
+    if (mg <= 5) return '#5b7fff';
+    if (mg <= 7.5) return '#8f7bff';
+    if (mg <= 10) return '#f0a04b';
+    if (mg <= 12.5) return '#ef6b8a';
+    return '#43c98a';
+}
+
+/* ═══════════════ 載入與遷移 ═══════════════ */
+function loadUserData() {
+    doses = readArray(getUserKey('doses'));
+    weights = readArray(getUserKey('weights'));
+    sides = readArray(getUserKey('sides'));
+    let changed = false;
+
+    // 舊版體重時間是 UTC 午夜，顯示會變 08:00
+    weights.forEach(function(w) {
+        if (!w || !w.date) return;
+        if (typeof w.time !== 'number') { w.time = dateToLocalTime(w.date); changed = true; }
+        const utcMidnight = Date.parse(w.date + 'T00:00:00Z');
+        if (!isNaN(utcMidnight) && Math.abs(w.time - utcMidnight) < 60000) {
+            w.time = dateToLocalTime(w.date);
+            changed = true;
+        }
+        if (!w.extra) w.extra = {};
+    });
+    // 舊版只有「手臂」，v10 拆左右
+    doses.forEach(function(d) {
+        if (!d) return;
+        if (d.site === '手臂') { d.site = '右手臂'; changed = true; }
+        if (!(SITE_LIST.indexOf(d.site) >= 0)) { d.site = d.site || ''; }
+    });
+    sides.forEach(function(s) {
+        if (!s) return;
+        if (typeof s.severity !== 'number') { s.severity = 1; changed = true; }
+        if (typeof s.note !== 'string') { s.note = ''; }
+        if (!Array.isArray(s.tags)) s.tags = [];
+        if (!s.time) s.time = dateToLocalTime(s.date);
+    });
+
+    doses.sort(function(a, b) { return a.time - b.time; });
+    weights.sort(function(a, b) { return a.time - b.time; });
+    if (changed) saveAll();
+}
+
+/* ═══════════════ 介面基本 ═══════════════ */
+function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function() { el.classList.remove('show'); }, 2400);
+}
+
+function go(view) {
+    currentView = view;
+    const views = ['home', 'log', 'trends', 'more'];
+    views.forEach(function(v) {
+        const sec = document.getElementById('view-' + v);
+        if (sec) sec.classList.toggle('active', v === view);
+        const btn = document.querySelector('.tabbar button[data-view="' + v + '"]');
+        if (btn) btn.classList.toggle('active', v === view);
+    });
+    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    renderAll();
+}
+
+function ensureDefaults(force) {
+    const d = document.getElementById('doseTime');
+    const w = document.getElementById('weightDate');
+    if (d && (force || !d.value)) d.value = nowLocalInput();
+    if (w && (force || !w.value)) w.value = todayLocalISO();
+    if (force) {
+        const b = document.getElementById('isBackfill');
+        if (b) b.checked = false;
+    }
+}
+
+function quickDose() {
+    ensureDefaults(false);
+    go('log');
+    setLogForm('dose');
+    setTimeout(function() { document.getElementById('doseMg').focus(); }, 120);
+}
+
+function setLogForm(name) {
+    ensureDefaults(false);
+    ['dose', 'weight', 'side'].forEach(function(f) {
+        const panel = document.getElementById('form-' + f);
+        if (panel) panel.classList.toggle('active', f === name);
+        const btn = document.querySelector('#logSeg button[data-form="' + f + '"]');
+        if (btn) btn.classList.toggle('active', f === name);
+    });
+}
+
+function pickMg(v) {
+    document.getElementById('doseMg').value = v;
+    document.querySelectorAll('#mgChips button').forEach(function(b) {
+        b.classList.toggle('active', parseFloat(b.dataset.mg) === v);
+    });
+}
+
+function selectSite(site) {
+    pendingSite = site;
+    updateBodyMapClasses();
+    updateSiteCaption();
+}
+
+function updateBodyMapClasses() {
+    const sug = getSiteSuggestion();
+    const last = getLastDose();
+    document.querySelectorAll('.site-dot').forEach(function(dot) {
+        const s = dot.dataset.site;
+        dot.classList.toggle('selected', s === pendingSite);
+        dot.classList.toggle('last', !!(last && last.dose.site === s));
+        dot.classList.toggle('suggest', !!(sug && sug.site === s && s !== pendingSite));
+    });
+}
+
+function updateSiteCaption() {
+    const el = document.getElementById('siteCaption');
+    if (!el) return;
+    const last = getLastDose();
+    const sug = getSiteSuggestion();
+    let sugTxt = '--';
+    if (sug) sugTxt = sug.site + (sug.days === null ? '（沒打過）' : '（' + Math.floor(sug.days) + ' 天前打過）');
+    const lines = [];
+    lines.push('已選：<b>' + (pendingSite ? escapeHTML(pendingSite) : '尚未選') + '</b>');
+    lines.push('上次：<b>' + (last && last.dose.site ? escapeHTML(last.dose.site) : '--') + '</b>');
+    lines.push('建議：<b>' + escapeHTML(sugTxt) + '</b>');
+    el.innerHTML = lines.join('<br>');
+}
+
+/* ═══════════════ 總覽 ═══════════════ */
+// 環形＝距離下一針還剩多少時間：剛打完滿格，越接近打針日越短
+function ringOffset(daysLeft, C) {
+    const frac = Math.max(0, Math.min(1, daysLeft / 7));
+    return (C * (1 - frac)).toFixed(1);
+}
+function renderHome() {
+    const info = nextShotInfo();
+    const ring = document.getElementById('heroRing');
+    const C = 2 * Math.PI * 46;
+    ring.setAttribute('stroke-dasharray', C.toFixed(1));
+
+    const stateEl = document.getElementById('heroState');
+    const daysEl = document.getElementById('heroDays');
+    const unitEl = document.getElementById('heroUnit');
+
+    if (!info) {
+        daysEl.textContent = '--';
+        unitEl.textContent = '天';
+        ring.setAttribute('stroke-dashoffset', C.toFixed(1));
+        stateEl.textContent = '還沒開始記錄';
+        stateEl.className = 'hero-state';
+        document.getElementById('heroMeta').innerHTML = '按下面按鈕記第一針，濃度曲線與倒數就會開始跑。';
+    } else {
+        const dl = info.daysLeft;
+        ring.setAttribute('stroke-dashoffset', ringOffset(dl, C));
+        if (dl > 1) {
+            daysEl.textContent = dl.toFixed(1);
+            unitEl.textContent = '天後';
+            stateEl.textContent = '距離下次注射';
+            stateEl.className = 'hero-state';
+        } else if (dl > -0.5) {
+            daysEl.textContent = '今天';
+            unitEl.textContent = '';
+            stateEl.textContent = '今天該打了';
+            stateEl.className = 'hero-state ok';
         } else {
-            document.getElementById('goalSub').textContent = `已減 ${current.toFixed(1)} kg / 總目標 ${total.toFixed(1)} kg（尚差 ${(currentWeight - target).toFixed(1)} kg）`;
+            daysEl.textContent = Math.abs(dl).toFixed(1);
+            unitEl.textContent = '天';
+            stateEl.textContent = '已逾期 ' + Math.abs(dl).toFixed(1) + ' 天';
+            stateEl.className = 'hero-state late';
         }
-        updateGoalSpeed(currentWeight);
+        const sug = getSiteSuggestion();
+        const meta = [];
+        meta.push('上次 <b>' + fmtMD(info.last.time) + '</b>　<b>' + info.last.dose.mg + ' mg</b>　' +
+            escapeHTML(info.last.dose.site || '未記錄部位'));
+        meta.push('下次 <b>' + fmtMD(info.due) + '（' + '日一二三四五六'[new Date(info.due).getDay()] + '）</b>' +
+            '　今天建議 <b>' + (sug ? escapeHTML(sug.site) : '--') + '</b>');
+        document.getElementById('heroMeta').innerHTML = meta.join('<br>');
     }
 
-    function updateGoalSpeed(currentWeight) {
-        const range = getTimeRange();
-        const now = Date.now();
-        const rangeWeights = weights.filter(w => w.time >= range.start && w.time <= now).sort((a,b) => a.time - b.time);
-        const speedEl = document.getElementById('goalSpeed');
-        if (rangeWeights.length < 2) {
-            speedEl.textContent = `${range.label} 尚無足夠體重記錄`;
-            return;
-        }
-        const first = rangeWeights[0], last = rangeWeights[rangeWeights.length - 1];
-        const diff = first.val - last.val;
-        if (Math.abs(diff) < 0.01) {
-            speedEl.textContent = `${range.label} 體重持平 (±${Math.abs(diff).toFixed(1)} kg)`;
-            return;
-        }
-        const direction = diff > 0 ? '減了' : '增加了';
-        const cls = diff > 0 ? 'up' : 'down';
-        speedEl.innerHTML = `${range.label} ${direction} <span class="${cls}">${Math.abs(diff).toFixed(1)} kg</span> (${first.val.toFixed(1)} → ${last.val.toFixed(1)})`;
-    }
+    // 三格
+    const pk = getCurrentPk();
+    const lastInfo = nextShotInfo();
+    const hrsSinceShot = lastInfo ? (Date.now() - lastInfo.last.time) / 3600000 : null;
+    document.getElementById('tilePk').textContent = doses.length ? pk.toFixed(2) : '--';
+    document.getElementById('tilePkSub').textContent = !doses.length
+        ? '尚無資料'
+        : (hrsSinceShot != null && hrsSinceShot < 12 && pk < THRESHOLD ? '剛施打・上升中'
+            : (pk >= THRESHOLD ? '高於閾值' : '低於閾值'));
 
-    function updateSiteStats() {
-        const count = { '左腹部':0, '右腹部':0, '左大腿':0, '右大腿':0, '手臂':0 };
-        doses.forEach(d => { if (count[d.site] !== undefined) count[d.site]++; });
-        document.getElementById('siteLeft').textContent = count['左腹部'];
-        document.getElementById('siteRight').textContent = count['右腹部'];
-        document.getElementById('siteLeg').textContent = count['左大腿'] + count['右大腿'];
-        document.getElementById('siteArm').textContent = count['手臂'];
-    }
+    const pen = getActivePen();
+    document.getElementById('tilePen').textContent = pen.active ? pen.remain.toFixed(1) : '--';
+    document.getElementById('tilePenSub').textContent = pen.active
+        ? 'mg（這支剩）'
+        : (doses.length ? '這支已用完' : '未設定筆');
 
-    let lastAlertState = false;
+    const st = streakWeeks();
+    document.getElementById('tileStreak').innerHTML = st + '<small>週</small>';
+    document.getElementById('tileStreakSub').textContent = st >= 2 ? '保持得不錯' : '每週一針開始累積';
 
-    function updateSmartAlert(pkLevel) {
-        const banner = document.getElementById('alertBanner');
-        const text = document.getElementById('alertText');
-        if (doses.length === 0) { banner.classList.remove('show'); return; }
-
-        let lastEffTime = 0;
-        for (const d of doses) {
-            const t = getEffectiveTime(d);
-            if (t > lastEffTime) lastEffTime = t;
-        }
-        const hrsSince = (Date.now() - lastEffTime) / 3600000;
-
-        let shouldAlert = false;
+    // 警示
+    const banner = document.getElementById('alertBanner');
+    if (info) {
+        const hrs = (Date.now() - info.last.time) / 3600000;
         let msg = '';
-
-        if (pkLevel < THRESHOLD && hrsSince > 120) {
-            shouldAlert = true;
-            msg = `血藥濃度偏低 (${pkLevel.toFixed(2)} mg)，已過 ${(hrsSince/24).toFixed(1)} 天，建議補打`;
-        } else if (hrsSince > 168) {
-            shouldAlert = true;
-            msg = `已超過 ${(hrsSince/24).toFixed(1)} 天未注射，請盡快施打`;
+        if (pk < THRESHOLD && hrs > 120) {
+            msg = '濃度已低於閾值（' + pk.toFixed(2) + '），距上次 ' + Math.floor(hrs / 24) + ' 天，該補一針了。';
+        } else if (hrs > 168) {
+            msg = '已經 ' + Math.floor(hrs / 24) + ' 天沒打針，超過一週了。';
         }
-
-        if (shouldAlert) {
-            banner.classList.add('show');
-            text.textContent = msg;
-            if (!lastAlertState) {
-                sendNotification('MOUNFLOW 提醒', msg);
-            }
-            lastAlertState = true;
-        } else {
-            banner.classList.remove('show');
-            lastAlertState = false;
-        }
+        banner.classList.toggle('show', !!msg);
+        document.getElementById('alertText').textContent = msg;
+        if (msg && !lastAlert) notify('MOUNFLOW 提醒', msg);
+        lastAlert = !!msg;
+    } else {
+        banner.classList.remove('show');
     }
 
-    function renderPkChart() {
-        const canvas = document.getElementById('pkChart');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        const dpr = window.devicePixelRatio || 1;
-        const rect = canvas.getBoundingClientRect();
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
-        ctx.scale(dpr, dpr);
-        const W = rect.width, H = rect.height;
-
-        const pad = { top: 18, bottom: 22, left: 28, right: 10 };
-        const chartW = W - pad.left - pad.right;
-        const chartH = H - pad.top - pad.bottom;
-
-        ctx.clearRect(0, 0, W, H);
-
-        if (doses.length === 0) {
-            ctx.fillStyle = '#55576b';
-            ctx.font = '12px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('尚無注射紀錄', W/2, H/2 + 4);
-            return;
+    // 體重
+    const sorted = getSortedWeights();
+    const latest = sorted.length ? sorted[sorted.length - 1] : null;
+    const prev = sorted.length > 1 ? sorted[sorted.length - 2] : null;
+    const wEl = document.getElementById('homeWeight');
+    const dEl = document.getElementById('homeWeightDelta');
+    if (latest) {
+        wEl.textContent = latest.val.toFixed(1) + ' kg';
+        if (prev) {
+            const diff = latest.val - prev.val;
+            dEl.textContent = (diff > 0 ? '↑ ' : diff < 0 ? '↓ ' : '持平 ') + Math.abs(diff).toFixed(1) + ' kg';
+            dEl.className = 'v ' + (diff < 0 ? 'up' : diff > 0 ? 'down' : 'neutral');
+        } else {
+            dEl.textContent = '第一筆';
+            dEl.className = 'v neutral';
         }
+    } else {
+        wEl.textContent = '--';
+        dEl.textContent = '尚無體重';
+        dEl.className = 'v neutral';
+    }
 
-        const now = Date.now();
+    const goal = getGoal();
+    const fill = document.getElementById('homeGoalFill');
+    const pctEl = document.getElementById('homeGoalPct');
+    const subEl = document.getElementById('homeGoalSub');
+    if (latest && goal.start > 0 && goal.target > 0) {
+        const total = goal.start - goal.target;
+        const done = goal.start - latest.val;
+        const pct = total > 0 ? Math.max(0, Math.min(100, (done / total) * 100)) : 0;
+        fill.style.width = pct + '%';
+        pctEl.textContent = Math.round(pct) + '%';
+        subEl.textContent = latest.val <= goal.target
+            ? '已達標（' + goal.target.toFixed(1) + ' kg）'
+            : '還差 ' + (latest.val - goal.target).toFixed(1) + ' kg（目標 ' + goal.target.toFixed(1) + '）';
+    } else {
+        fill.style.width = '0%';
+        pctEl.textContent = '0%';
+        subEl.textContent = '尚未設定目標';
+    }
 
-        let earliestEff = Infinity;
-        let latestEff = 0;
-        for (const d of doses) {
-            const t = getEffectiveTime(d);
-            if (t < earliestEff) earliestEff = t;
-            if (t > latestEff) latestEff = t;
-        }
+    const tr = weightTrend();
+    const etaEl = document.getElementById('homeEta');
+    if (!tr) {
+        etaEl.textContent = '再記幾筆體重，這裡會算出預估達標日。';
+    } else if (latest && latest.val <= goal.target && goal.target > 0) {
+        etaEl.textContent = '已達標，接下來重點是維持。';
+    } else if (tr.eta) {
+        const d = new Date(tr.eta);
+        etaEl.textContent = '近三週每週 ' + tr.perWeek.toFixed(2) + ' kg，照這速度約 ' +
+            (d.getMonth() + 1) + '/' + d.getDate() + ' 達標。';
+    } else if (tr.perWeek >= -0.05) {
+        etaEl.textContent = '近三週每週 ' + tr.perWeek.toFixed(2) + ' kg，速度不足以推估達標日。';
+    } else if (tr.needKg !== null) {
+        etaEl.textContent = '距目標還有 ' + tr.needKg.toFixed(1) + ' kg。';
+    }
 
-        const rangeStart = earliestEff - 7 * 24 * 3600 * 1000;
-        const rangeEnd = now + 7 * 24 * 3600 * 1000;
+    renderSpark();
+}
 
-        const totalHours = (rangeEnd - rangeStart) / 3600000;
-        const hoursStep = Math.max(0.5, totalHours / 200);
+function renderSpark() {
+    const canvas = document.getElementById('weightSpark');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(rect.width * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = rect.width, H = rect.height;
+    ctx.clearRect(0, 0, W, H);
 
-        const dataPoints = [];
-        let maxConc = 0;
-        let timeMs = rangeStart;
-        while (timeMs <= rangeEnd) {
-            let conc = 0;
-            for (const d of doses) {
-                const effTime = getEffectiveTime(d);
-                if (timeMs >= effTime) {
-                    const hrsAfter = (timeMs - effTime) / 3600000;
-                    conc += calcConcentration(d.mg, hrsAfter);
-                }
-            }
-            dataPoints.push({ time: timeMs, conc });
-            if (conc > maxConc) maxConc = conc;
-            timeMs += hoursStep * 3600000;
-        }
-
-        if (dataPoints.length < 2) return;
-
-        const yMax = Math.max(0.5, Math.ceil(maxConc / 0.5) * 0.5 + 0.5);
-
-        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-        ctx.lineWidth = 0.5;
-        for (let i = 0; i <= 4; i++) {
-            const y = pad.top + chartH - (chartH / 4) * i;
-            ctx.beginPath();
-            ctx.moveTo(pad.left, y);
-            ctx.lineTo(W - pad.right, y);
-            ctx.stroke();
-            ctx.fillStyle = '#4a4c60';
-            ctx.font = '8px sans-serif';
-            ctx.textAlign = 'right';
-            ctx.fillText((yMax / 4 * i).toFixed(1), pad.left - 4, y + 2);
-        }
-
-        const thresholdY = pad.top + chartH - (THRESHOLD / yMax) * chartH;
-        if (thresholdY >= pad.top && thresholdY <= pad.top + chartH) {
-            let inLow = false;
-            let lowStart = 0;
-            for (let i = 0; i < dataPoints.length; i++) {
-                const below = dataPoints[i].conc < THRESHOLD;
-                if (below && !inLow) {
-                    inLow = true;
-                    lowStart = dataPoints[i].time;
-                }
-                if (!below && inLow) {
-                    inLow = false;
-                    const x1 = pad.left + ((lowStart - dataPoints[0].time) / (dataPoints[dataPoints.length-1].time - dataPoints[0].time)) * chartW;
-                    const x2 = pad.left + ((dataPoints[i].time - dataPoints[0].time) / (dataPoints[dataPoints.length-1].time - dataPoints[0].time)) * chartW;
-                    ctx.fillStyle = 'rgba(232,96,96,0.12)';
-                    ctx.fillRect(x1, thresholdY, x2 - x1, chartH - (thresholdY - pad.top));
-                }
-            }
-            if (inLow) {
-                const x1 = pad.left + ((lowStart - dataPoints[0].time) / (dataPoints[dataPoints.length-1].time - dataPoints[0].time)) * chartW;
-                ctx.fillStyle = 'rgba(232,96,96,0.12)';
-                ctx.fillRect(x1, thresholdY, W - pad.right - x1, chartH - (thresholdY - pad.top));
-            }
-        }
-
-        if (thresholdY >= pad.top && thresholdY <= pad.top + chartH) {
-            ctx.setLineDash([4, 4]);
-            ctx.strokeStyle = 'rgba(232,96,96,0.6)';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(pad.left, thresholdY);
-            ctx.lineTo(W - pad.right, thresholdY);
-            ctx.stroke();
-            ctx.setLineDash([]);
-            ctx.fillStyle = '#e86060';
-            ctx.font = '7px sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText('閾值 1.5 mg', W - pad.right - 60, thresholdY - 3);
-        }
-
-        const minTime = dataPoints[0].time;
-        const timeRange = dataPoints[dataPoints.length-1].time - minTime || 1;
-
-        ctx.beginPath();
-        ctx.strokeStyle = '#5b7fff';
-        ctx.lineWidth = 2.2;
-        ctx.shadowColor = 'rgba(91,127,255,0.2)';
-        ctx.shadowBlur = 4;
-
-        dataPoints.forEach((p, i) => {
-            const x = pad.left + ((p.time - minTime) / timeRange) * chartW;
-            const y = pad.top + chartH - (p.conc / yMax) * chartH;
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-
-        const currentConc = getCurrentPk();
-        const currentX = pad.left + ((now - minTime) / timeRange) * chartW;
-        const currentY = pad.top + chartH - (currentConc / yMax) * chartH;
-
-        const grad = ctx.createRadialGradient(currentX, currentY, 0, currentX, currentY, 12);
-        grad.addColorStop(0, 'rgba(91,127,255,0.8)');
-        grad.addColorStop(1, 'rgba(91,127,255,0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(currentX, currentY, 12, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(currentX, currentY, 4, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.strokeStyle = '#5b7fff';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '8px sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(`現在 ${currentConc.toFixed(2)} mg`, currentX + 8, currentY + 3);
-
-        const crossTime = predictThresholdCross();
-        if (crossTime) {
-            const crossX = pad.left + ((crossTime - minTime) / timeRange) * chartW;
-            if (crossX >= pad.left && crossX <= W - pad.right) {
-                ctx.setLineDash([2, 4]);
-                ctx.strokeStyle = 'rgba(232,96,96,0.35)';
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(crossX, pad.top);
-                ctx.lineTo(crossX, pad.top + chartH);
-                ctx.stroke();
-                ctx.setLineDash([]);
-                const d = new Date(crossTime);
-                ctx.fillStyle = '#e86060';
-                ctx.font = '7px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(`預計 ${d.getMonth()+1}/${d.getDate()} 低於閾值`, crossX, pad.top - 3);
-            }
-        }
-
-        const sortedDoses = [...doses].sort((a,b) => getEffectiveTime(a) - getEffectiveTime(b));
-        sortedDoses.forEach(d => {
-            const effT = getEffectiveTime(d);
-            const x = pad.left + ((effT - minTime) / timeRange) * chartW;
-            if (x >= pad.left && x <= W - pad.right) {
-                ctx.fillStyle = 'rgba(91,127,255,0.3)';
-                ctx.fillRect(x - 1, pad.top + chartH - 6, 2, 6);
-                ctx.fillStyle = '#6d6f85';
-                ctx.font = '6px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(d.mg.toFixed(1), x, pad.top + chartH - 8);
-            }
-        });
-
-        ctx.fillStyle = '#6d6f85';
-        ctx.font = '7px sans-serif';
+    const pts = getSortedWeights().slice(-20);
+    if (pts.length < 2) {
+        ctx.fillStyle = '#6a6e82';
+        ctx.font = '10px sans-serif';
         ctx.textAlign = 'center';
-        const labelCount = 5;
-        for (let i = 0; i <= labelCount; i++) {
-            const t = minTime + (timeRange / labelCount) * i;
-            const x = pad.left + ((t - minTime) / timeRange) * chartW;
-            const d = new Date(t);
-            ctx.fillText(`${d.getMonth()+1}/${d.getDate()}`, x, H - 3);
-        }
+        ctx.fillText('資料還不夠畫線', W / 2, H / 2 + 3);
+        return;
+    }
+    const minT = pts[0].time, maxT = pts[pts.length - 1].time;
+    const vals = pts.map(function(p) { return p.val; });
+    const goal = getGoal();
+    let minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
+    if (goal.target > 0 && goal.target < minV && goal.target > minV - 8) minV = goal.target;
+    const span = Math.max(1, maxV - minV);
+    minV -= span * 0.15; maxV += span * 0.15;
 
+    const X = function(t) { return 4 + ((t - minT) / Math.max(1, maxT - minT)) * (W - 8); };
+    const Y = function(v) { return 6 + (1 - (v - minV) / (maxV - minV)) * (H - 12); };
+
+    // 目標線
+    if (goal.target > 0 && goal.target >= minV && goal.target <= maxV) {
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = 'rgba(67,201,138,.5)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, Y(goal.target)); ctx.lineTo(W, Y(goal.target)); ctx.stroke();
+        ctx.setLineDash([]);
+    }
+
+    // 面積
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, 'rgba(91,127,255,.30)');
+    grad.addColorStop(1, 'rgba(91,127,255,0)');
+    ctx.beginPath();
+    pts.forEach(function(p, i) {
+        const x = X(p.time), y = Y(p.val);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.lineTo(X(maxT), H); ctx.lineTo(X(minT), H); ctx.closePath();
+    ctx.fillStyle = grad; ctx.fill();
+
+    ctx.beginPath();
+    pts.forEach(function(p, i) {
+        const x = X(p.time), y = Y(p.val);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#5b7fff'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+
+    const last = pts[pts.length - 1];
+    ctx.beginPath();
+    ctx.arc(X(last.time), Y(last.val), 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+}
+
+/* ═══════════════ 濃度曲線 ═══════════════ */
+const pkGeom = {};
+const pkHover = {};
+
+function renderPk(canvas) {
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const pxW = Math.round(rect.width * dpr), pxH = Math.round(rect.height * dpr);
+    if (canvas.width !== pxW || canvas.height !== pxH) { canvas.width = pxW; canvas.height = pxH; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = rect.width, H = rect.height;
+    ctx.clearRect(0, 0, W, H);
+    delete pkGeom[canvas.id];
+
+    if (!doses.length) {
+        ctx.fillStyle = '#55576b';
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('尚無注射紀錄', W / 2, H / 2 + 4);
+        return;
+    }
+
+    const pad = { top: 18, bottom: 22, left: 28, right: 10 };
+    const chartW = W - pad.left - pad.right;
+    const chartH = H - pad.top - pad.bottom;
+    const now = Date.now();
+
+    let earliest = Infinity, latest = 0;
+    doses.forEach(function(d) {
+        const t = getEffectiveTime(d);
+        if (t < earliest) earliest = t;
+        if (t > latest) latest = t;
+    });
+    const rangeStart = earliest - 7 * 86400000;
+    const rangeEnd = now + 7 * 86400000;
+    const totalHours = (rangeEnd - rangeStart) / 3600000;
+    const step = Math.max(0.5, totalHours / 200);
+
+    const prof = getPreparedDoses();
+    const useSim = simMg > 0 && canvas.id === 'pkChartTrend';
+    const points = [];
+    let maxConc = 0;
+    let t = rangeStart;
+    while (t <= rangeEnd) {
+        let conc = 0;
+        for (let i = 0; i < prof.length; i++) {
+            const p = prof[i];
+            if (t >= p.eff) {
+                const hrs = (t - p.eff) / 3600000;
+                conc += p.a * (Math.exp(-KE * hrs) - Math.exp(-KA * hrs));
+            }
+        }
+        const simAdd = (useSim && t >= now) ? calcConcentration(simMg, (t - now) / 3600000) : 0;
+        points.push({ t: t, c: conc, s: simAdd });
+        if (conc + simAdd > maxConc) maxConc = conc + simAdd;
+        t += step * 3600000;
+    }
+    if (points.length < 2) return;
+
+    const yMax = Math.max(0.5, Math.ceil(maxConc / 0.5) * 0.5 + 0.5);
+    const X = function(ts) { return pad.left + ((ts - rangeStart) / (rangeEnd - rangeStart)) * chartW; };
+    const Y = function(c) { return pad.top + chartH - (c / yMax) * chartH; };
+
+    // 格線
+    ctx.strokeStyle = 'rgba(255,255,255,.05)';
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i <= 4; i++) {
+        const y = pad.top + chartH - (chartH / 4) * i;
+        ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
         ctx.fillStyle = '#6d6f85';
-        ctx.font = '7px sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('mg/L', pad.left + 2, pad.top - 2);
-
-        ctx.fillStyle = 'rgba(232,96,96,0.2)';
-        ctx.fillRect(W - pad.right - 38, pad.top + 2, 10, 8);
-        ctx.fillStyle = '#6d6f85';
-        ctx.font = '6px sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('低於閾值', W - pad.right - 26, pad.top + 9);
+        ctx.font = '9px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText((yMax / 4 * i).toFixed(1), pad.left - 4, y + 2);
     }
 
-    function updateInsights() {
-        const now = Date.now();
-        const fourWeeksAgo = now - 28 * 24 * 3600 * 1000;
-
-        const recentDoses = doses.filter(d => getEffectiveTime(d) >= fourWeeksAgo && getEffectiveTime(d) <= now);
-        const recentWeights = weights.filter(w => w.time >= fourWeeksAgo && w.time <= now).sort((a,b) => a.time - b.time);
-
-        const totalDose = recentDoses.reduce((s, d) => s + d.mg, 0);
-        document.getElementById('i4wDose').textContent = totalDose.toFixed(1) + ' mg';
-        document.getElementById('i4wCount').textContent = recentDoses.length + ' 次';
-
-        if (recentWeights.length >= 2) {
-            const first = recentWeights[0];
-            const last = recentWeights[recentWeights.length - 1];
-            const diff = last.val - first.val;
-            const el = document.getElementById('i4wWeight');
-            if (Math.abs(diff) < 0.01) {
-                el.textContent = '持平';
-                el.className = 'val neutral';
-            } else if (diff < 0) {
-                el.textContent = `↓ ${Math.abs(diff).toFixed(1)} kg`;
-                el.className = 'val up';
-            } else {
-                el.textContent = `↑ ${diff.toFixed(1)} kg`;
-                el.className = 'val down';
-            }
-        } else {
-            const el = document.getElementById('i4wWeight');
-            el.textContent = '數據不足';
-            el.className = 'val neutral';
-        }
-
-        let totalPk = 0;
-        let countPk = 0;
-        for (let t = fourWeeksAgo; t <= now; t += 6 * 3600000) {
-            totalPk += getPkAtTime(t);
-            countPk++;
-        }
-        const avgPk = countPk > 0 ? totalPk / countPk : 0;
-        document.getElementById('i4wAvgPk').textContent = avgPk.toFixed(2) + ' mg';
-
-        if (doses.length > 0) {
-            let lastDose = null;
-            let lastEffTime = 0;
-            for (const d of doses) {
-                const t = getEffectiveTime(d);
-                if (t > lastEffTime) { lastEffTime = t; lastDose = d; }
-            }
-
-            if (lastDose) {
-                const daysSince = (now - lastEffTime) / (24 * 3600 * 1000);
-                document.getElementById('iCycleDays').textContent = daysSince.toFixed(1) + ' 天';
-
-                const weightsOnOrAfter = weights.filter(w => w.time >= lastEffTime - 24*3600*1000).sort((a,b) => a.time - b.time);
-                const todayWeights = weights.filter(w => w.time >= now - 24*3600*1000).sort((a,b) => a.time - b.time);
-
-                const wAtInjection = weightsOnOrAfter.length > 0 ? weightsOnOrAfter[0] : null;
-                const wToday = todayWeights.length > 0 ? todayWeights[todayWeights.length - 1] : null;
-
-                if (wAtInjection && wToday) {
-                    const diff = wToday.val - wAtInjection.val;
-                    const el = document.getElementById('iCycleWeight');
-                    if (Math.abs(diff) < 0.01) {
-                        el.textContent = '持平';
-                        el.className = 'val neutral';
-                    } else if (diff < 0) {
-                        el.textContent = `↓ ${Math.abs(diff).toFixed(1)} kg`;
-                        el.className = 'val up';
-                    } else {
-                        el.textContent = `↑ ${diff.toFixed(1)} kg`;
-                        el.className = 'val down';
-                    }
-                } else {
-                    const el = document.getElementById('iCycleWeight');
-                    el.textContent = '數據不足';
-                    el.className = 'val neutral';
-                }
-
-                const pkAtInjection = getPkAtTime(lastEffTime);
-                const pkNow = getCurrentPk();
-                const pkDiff = pkNow - pkAtInjection;
-                const elPk = document.getElementById('iCyclePk');
-                if (Math.abs(pkDiff) < 0.01) {
-                    elPk.textContent = '持平';
-                    elPk.className = 'val neutral';
-                } else if (pkDiff < 0) {
-                    elPk.textContent = `↓ ${Math.abs(pkDiff).toFixed(2)} mg`;
-                    elPk.className = 'val down';
-                } else {
-                    elPk.textContent = `↑ ${pkDiff.toFixed(2)} mg`;
-                    elPk.className = 'val up';
-                }
-
-                document.getElementById('iCycleCurrentPk').textContent = pkNow.toFixed(2) + ' mg';
-            }
-        } else {
-            document.getElementById('iCycleDays').textContent = '-- 天';
-            document.getElementById('iCycleWeight').textContent = '--';
-            document.getElementById('iCycleWeight').className = 'val neutral';
-            document.getElementById('iCyclePk').textContent = '--';
-            document.getElementById('iCyclePk').className = 'val neutral';
-            document.getElementById('iCycleCurrentPk').textContent = '-- mg';
-        }
-    }
-
-    function getActivePen() {
-        const sorted = [...doses].sort((a,b) => a.time - b.time);
-        let activePen = null, totalUsed = 0, counting = false;
-        for (const d of sorted) {
-            if (d.penTotalCap && d.penTotalCap > 0) { activePen = d; totalUsed = 0; counting = true; }
-            if (counting) totalUsed += d.mg;
-        }
-        if (!activePen) return { active: false, cap: 0, price: 0, remain: 0 };
-        const remain = Math.max(0, activePen.penTotalCap - totalUsed);
-        return { active: remain > 0, cap: activePen.penTotalCap, price: activePen.penPrice || 0, remain };
-    }
-
-    function updatePenUI() {
-        const state = getActivePen();
-        const el = document.getElementById('penState');
-        const remainLabel = document.getElementById('penRemainLabel');
-        const remainStat = document.getElementById('penRemain');
-        const newGroup = document.getElementById('penNewGroup');
-        if (state.active) {
-            el.classList.add('show');
-            remainLabel.textContent = `剩餘 ${state.remain.toFixed(1)} mg`;
-            remainStat.textContent = `${state.remain.toFixed(1)} mg`;
-            newGroup.style.display = 'none';
-        } else {
-            el.classList.remove('show');
-            remainStat.textContent = '-- mg';
-            newGroup.style.display = 'block';
-        }
-    }
-
-    function addDose() {
-        const time = document.getElementById('doseTime').value;
-        const mg = parseFloat(document.getElementById('doseMg').value);
-        const site = document.getElementById('doseSite').value;
-        const isBackfill = document.getElementById('isBackfill').checked;
-
-        if (!time) { showToast('請選擇時間'); return; }
-
-        const state = getActivePen();
-        let penTotalCap = null, penPrice = null;
-        if (!state.active) {
-            penTotalCap = parseFloat(document.getElementById('penTotalCap').value) || null;
-            penPrice = parseFloat(document.getElementById('penPrice').value) || null;
-            if (!penTotalCap || penTotalCap <= 0) { showToast('請輸入有效的新筆容量'); return; }
-        }
-
-        const userTime = new Date(time).getTime();
-        const effectiveTime = isBackfill ? Date.now() : userTime;
-
-        doses.push({
-            id: Date.now(),
-            time: userTime,
-            effectiveTime: effectiveTime,
-            isBackfill: isBackfill,
-            mg,
-            site,
-            penTotalCap: penTotalCap || null,
-            penPrice: penPrice || null
-        });
-
-        doses.sort((a,b) => a.time - b.time);
-        saveAll();
-
-        document.getElementById('penTotalCap').value = '';
-        document.getElementById('penPrice').value = '';
-        document.getElementById('isBackfill').checked = false;
-        document.getElementById('doseTime').value = getLocalDateTime();
-
-        showToast(isBackfill ? '✅ 補填注射已儲存' : '✅ 注射已儲存');
-        setTimeout(() => document.getElementById('doseTime').focus(), 100);
-        refresh();
-    }
-
-    function addWeight() {
-        const date = document.getElementById('weightDate').value;
-        const val = parseFloat(document.getElementById('weightVal').value);
-        if (!date || isNaN(val)) { showToast('請輸入日期與體重'); return; }
-        if (val <= 0 || val > 400) { showToast('請輸入有效的體重數值'); return; }
-        const pFatRaw = document.getElementById('pFat').value;
-        const pFat = pFatRaw === '' ? null : parseFloat(pFatRaw);
-        if (pFat !== null && (isNaN(pFat) || pFat < 0 || pFat > 100)) { showToast('體脂率須介於 0-100'); return; }
-
-        weights = weights.filter(w => w.date !== date);
-        weights.push({ id: Date.now(), date, val, extra: { pFat }, time: new Date(date).getTime() });
-        weights.sort((a,b)=>a.time-b.time);
-
-        saveAll();
-        document.getElementById('weightVal').value = '';
-        document.getElementById('pFat').value = '';
-        showToast('體組成已儲存');
-        setTimeout(() => document.getElementById('weightDate').focus(), 100);
-        refresh();
-    }
-
-    function saveSide() {
-        const custom = document.getElementById('customSide').value.trim();
-        const allTags = [...selectedTags];
-        if (custom) allTags.push(custom);
-        if (!allTags.length) { showToast('請選擇或輸入體感'); return; }
-        const date = new Date().toISOString().slice(0,10);
-        sides = sides.filter(s => s.date !== date);
-        sides.push({ id: Date.now(), date, tags: allTags, time: Date.now() });
-        saveAll();
-        document.querySelectorAll('#sideTags .tag').forEach(el => el.classList.remove('active'));
-        selectedTags = [];
-        document.getElementById('customSide').value = '';
-        showToast('體感已儲存');
-        refresh();
-    }
-
-    function deleteLog(type, id) {
-        if (!confirm('確定刪除？')) return;
-        if (type === 'dose') doses = doses.filter(d => d.id !== id);
-        if (type === 'weight') weights = weights.filter(w => w.id !== id);
-        if (type === 'side') sides = sides.filter(s => s.id !== id);
-        saveAll();
-        showToast('已刪除');
-        refresh();
-    }
-
-    function exportJSON() {
-        const data = { user: currentUser, doses, weights, sides, exported: new Date().toISOString() };
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `mounflow_${currentUser}_${new Date().toISOString().slice(0,10)}.json`;
-        a.click();
-        URL.revokeObjectURL(a.href);
-        showToast('JSON 匯出成功');
-    }
-
-    function exportCSV() {
-        const rows = [['日期', '類型', '數值', '備註']];
-        doses.forEach(d => rows.push([new Date(d.time).toLocaleString('zh-TW'), '注射', d.mg+' mg', d.site + (d.isBackfill ? ' (補填)' : '')]));
-        weights.forEach(w => rows.push([w.date, '體重', w.val+' kg', '體脂 '+(w.extra.pFat??'--')+'%']));
-        sides.forEach(s => rows.push([s.date, '體感', s.tags.join('; '), '']));
-        const csv = rows.map(r => r.join(',')).join('\n');
-        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `mounflow_${currentUser}_${new Date().toISOString().slice(0,10)}.csv`;
-        a.click();
-        URL.revokeObjectURL(a.href);
-        showToast('CSV 匯出成功');
-    }
-
-    function importData(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            try {
-                const data = JSON.parse(e.target.result);
-                if (Array.isArray(data.doses) && Array.isArray(data.weights) && Array.isArray(data.sides)) {
-                    if (!confirm(`匯入將覆蓋「${currentUser}」目前的所有資料，確定繼續？`)) { event.target.value = ''; return; }
-                    doses = data.doses; 
-                    weights = data.weights; 
-                    sides = data.sides;
-                    saveAll();
-                    showToast(`匯入成功 (${data.user || '未知'})`);
-                    refresh();
-                } else { showToast('無效的備份檔案'); }
-            } catch(err) { showToast('解析失敗'); }
+    // 閾值以下陰影
+    const thY = Y(THRESHOLD);
+    if (thY >= pad.top && thY <= pad.top + chartH) {
+        let inLow = false, lowStart = 0;
+        const paint = function(x1, x2) {
+            ctx.fillStyle = 'rgba(232,96,96,.11)';
+            ctx.fillRect(x1, thY, Math.max(1, x2 - x1), pad.top + chartH - thY);
         };
-        reader.readAsText(file);
-        event.target.value = '';
+        for (let i = 0; i < points.length; i++) {
+            const below = points[i].c < THRESHOLD;
+            if (below && !inLow) { inLow = true; lowStart = points[i].t; }
+            if (!below && inLow) { inLow = false; paint(X(lowStart), X(points[i].t)); }
+        }
+        if (inLow) paint(X(lowStart), W - pad.right);
+
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(232,96,96,.55)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(pad.left, thY); ctx.lineTo(W - pad.right, thY); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#e86060';
+        ctx.font = '8.5px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('閾值 ' + THRESHOLD, W - pad.right - 2, thY - 4);
     }
 
-    function setTimeFilter(filter, el) {
-        currentTimeFilter = filter;
-        document.querySelectorAll('#timeFilterRow .filter-chip').forEach(c => c.classList.remove('active'));
-        el.classList.add('active');
-        document.getElementById('logScopeLabel').textContent = '(' + getTimeLabel() + ')';
-        renderLogs();
-        const latestW = weights.length ? [...weights].sort((a,b)=>b.time-a.time)[0] : null;
-        if (latestW) updateGoalSpeed(latestW.val);
-        updateInsights();
-        renderPkChart();
-    }
+    // 曲線
+    ctx.beginPath();
+    ctx.strokeStyle = '#5b7fff';
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+    points.forEach(function(p, i) {
+        const x = X(p.t), y = Y(p.c);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
 
-    function setTypeFilter(filter, el) {
-        currentTypeFilter = filter;
-        document.querySelectorAll('#typeFilterRow .filter-chip').forEach(c => c.classList.remove('active'));
-        el.classList.add('active');
-        renderLogs();
-    }
-
-    function renderLogs() {
-        const list = [];
-        const range = getTimeRange();
-        const showByTime = (item) => item.time >= range.start;
-        const showByType = (type) => currentTypeFilter === 'all' || type === currentTypeFilter;
-
-        if (showByType('dose')) {
-            doses.forEach(d => {
-                if (showByTime(d)) {
-                    let value = `${d.mg} mg ${d.site||''}`;
-                    if (d.isBackfill) value += ' (補)';
-                    list.push({ type: 'dose', id: d.id, time: d.time, label: '注射', value: value, tagClass: 'dose', isBackfill: d.isBackfill });
-                }
-            });
-        }
-        if (showByType('weight')) weights.forEach(w => { if (showByTime(w)) list.push({ type: 'weight', id: w.id, time: w.time, label: '體組成', value: `${w.val} kg｜體脂 ${w.extra.pFat??'--'}%`, tagClass: 'weight' }); });
-        if (showByType('side')) sides.forEach(s => { if (showByTime(s)) list.push({ type: 'side', id: s.id, time: s.time, label: '體感', value: s.tags.join(' · '), tagClass: 'side' }); });
-
-        list.sort((a,b) => b.time - a.time);
-        const container = document.getElementById('logList');
-        if (!list.length) {
-            container.innerHTML = `<div class="log-empty">${getTimeLabel()} 尚無紀錄</div>`;
-            return;
-        }
-        container.innerHTML = list.map(item => `
-            <div class="log-item">
-                <div class="log-left">
-                    <span class="log-tag ${item.tagClass}">
-                        ${item.label}
-                        ${item.isBackfill ? '<span class="backfill-badge">補</span>' : ''}
-                    </span>
-                    <span class="log-time">${new Date(item.time).toLocaleString('zh-TW', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'})}</span>
-                    <span class="log-value">${item.value}</span>
-                </div>
-                <button class="log-del" onclick="deleteLog('${item.type}', ${item.id})">✕</button>
-            </div>
-        `).join('');
-    }
-
-    function refresh() {
-        if (!currentUser) return;
-        renderUserSelect();
-        updatePenUI();
-        setDefaultDates();
-
-        const currentConc = getCurrentPk();
-        document.getElementById('currentLevel').textContent = currentConc.toFixed(2) + ' mg';
-
-        if (doses.length > 0) {
-            let lastEff = 0;
-            for (const d of doses) {
-                const t = getEffectiveTime(d);
-                if (t > lastEff) lastEff = t;
-            }
-            const diff = (lastEff + 7*24*3600*1000 - Date.now()) / (24*3600*1000);
-            document.getElementById('nextDoseCountdown').textContent = diff > 0 ? diff.toFixed(1) + ' 天' : '今日應打';
-        } else {
-            document.getElementById('nextDoseCountdown').textContent = '-- 天';
-        }
-
-        document.getElementById('totalDoses').textContent = doses.length;
-        const totalCost = doses.reduce((sum, d) => sum + (d.penTotalCap && d.penPrice ? d.penPrice : 0), 0);
-        document.getElementById('totalCost').textContent = totalCost.toLocaleString();
-        const totalMg = doses.reduce((s,d)=>s+d.mg, 0);
-        document.getElementById('avgDose').textContent = doses.length ? (totalMg/doses.length).toFixed(1)+' mg' : '0 mg';
-
-        const sortedW = [...weights].sort((a,b)=>a.time-b.time);
-        const latestW = sortedW.length ? sortedW[sortedW.length-1] : null;
-        const prevW = sortedW.length > 1 ? sortedW[sortedW.length-2] : null;
-        if (latestW) {
-            document.getElementById('trendWeight').textContent = latestW.val.toFixed(1) + ' kg';
-            document.getElementById('trendFat').textContent = (latestW.extra.pFat != null ? latestW.extra.pFat.toFixed(1) : '--') + ' %';
-            if (prevW) {
-                const wd = latestW.val - prevW.val;
-                document.getElementById('trendWeightDelta').textContent = (wd>0?'↑':'↓') + ' ' + Math.abs(wd).toFixed(1) + ' kg';
-                document.getElementById('trendWeightDelta').className = 'delta ' + (wd<0?'up':wd>0?'down':'neutral');
-                const fd = (latestW.extra.pFat != null && prevW.extra.pFat != null) ? latestW.extra.pFat - prevW.extra.pFat : null;
-                if (fd !== null) {
-                    document.getElementById('trendFatDelta').textContent = (fd>0?'↑':'↓') + ' ' + Math.abs(fd).toFixed(1) + '%';
-                    document.getElementById('trendFatDelta').className = 'delta ' + (fd<0?'up':fd>0?'down':'neutral');
-                } else { document.getElementById('trendFatDelta').textContent = '--'; document.getElementById('trendFatDelta').className = 'delta neutral'; }
-            } else {
-                document.getElementById('trendWeightDelta').textContent = '首次';
-                document.getElementById('trendWeightDelta').className = 'delta neutral';
-                document.getElementById('trendFatDelta').textContent = '首次';
-                document.getElementById('trendFatDelta').className = 'delta neutral';
-            }
-            document.getElementById('trendUpdateTime').textContent = new Date(latestW.time).toLocaleString('zh-TW', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'});
-            updateGoalProgress(latestW.val);
-        } else {
-            document.getElementById('trendWeight').textContent = '--';
-            document.getElementById('trendFat').textContent = '--';
-            document.getElementById('trendWeightDelta').textContent = '無數據';
-            document.getElementById('trendWeightDelta').className = 'delta neutral';
-            document.getElementById('trendFatDelta').textContent = '無數據';
-            document.getElementById('trendFatDelta').className = 'delta neutral';
-            document.getElementById('trendUpdateTime').textContent = '--';
-            document.getElementById('goalLabel').textContent = '-- kg';
-            document.getElementById('goalFill').style.width = '0%';
-            document.getElementById('goalPct').textContent = '0%';
-            document.getElementById('goalSub').textContent = '請先記錄體重，再設定目標';
-            document.getElementById('goalSpeed').textContent = '尚無體重數據';
-        }
-
-        if (doses.length) {
-            let peakSum = 0;
-            doses.forEach(d => { peakSum += getPeakForDose(d.mg); });
-            document.getElementById('trendPk').textContent = currentConc.toFixed(2) + ' mg';
-            document.getElementById('trendPkDelta').textContent = '峰值約 ' + peakSum.toFixed(2) + ' mg';
-        } else {
-            document.getElementById('trendPk').textContent = '--';
-            document.getElementById('trendPkDelta').textContent = '無注射';
-        }
-
-        updateSmartAlert(currentConc);
-        updateSiteStats();
-        updateInsights();
-        setTimeout(renderPkChart, 50);
-        renderLogs();
-    }
-
-    function bindTags() {
-        document.querySelectorAll('#sideTags .tag').forEach(el => {
-            el.addEventListener('click', function() {
-                const tag = this.dataset.tag;
-                if (selectedTags.includes(tag)) {
-                    selectedTags = selectedTags.filter(t => t !== tag);
-                    this.classList.remove('active');
-                } else {
-                    selectedTags.push(tag);
-                    this.classList.add('active');
-                }
-            });
+    // 模擬曲線（如果現在補一針）
+    if (useSim) {
+        ctx.beginPath();
+        let started = false;
+        points.forEach(function(p) {
+            if (p.t < now - 1) return;
+            const x = X(p.t), y = Y(p.c + p.s);
+            if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
         });
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = 'rgba(67,201,138,.9)';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.setLineDash([]);
     }
 
-    if (users.length > 0 && currentUser) {
-        bindTags();
-        setDefaultDates();
-        document.getElementById('logScopeLabel').textContent = '(本週)';
-        refresh();
-        requestNotification();
+    // 現在
+    const cur = getCurrentPk();
+    const cx = X(now), cy = Y(cur);
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 11);
+    grad.addColorStop(0, 'rgba(91,127,255,.75)');
+    grad.addColorStop(1, 'rgba(91,127,255,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, 3.6, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.strokeStyle = '#5b7fff'; ctx.lineWidth = 2; ctx.stroke();
+
+    const label = '現在 ' + cur.toFixed(2) + ' mg';
+    ctx.font = '9px sans-serif';
+    const right = cx > W - pad.right - 78;
+    ctx.textAlign = right ? 'right' : 'left';
+    const lx = cx + (right ? -9 : 9);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(6,6,8,.9)';
+    ctx.strokeText(label, lx, cy + 3);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(label, lx, cy + 3);
+
+    // 跌破閾值
+    const cross = predictThresholdCross();
+    if (cross && cross > now) {
+        const x = X(cross);
+        if (x >= pad.left && x <= W - pad.right) {
+            ctx.setLineDash([2, 4]);
+            ctx.strokeStyle = 'rgba(232,96,96,.35)';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + chartH); ctx.stroke();
+            ctx.setLineDash([]);
+            {
+                ctx.fillStyle = '#e86060';
+                ctx.font = '8px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(fmtMD(cross) + ' 跌破', x, pad.top - 4);
+            }
+        }
     }
 
-    window.addEventListener('resize', () => { setTimeout(renderPkChart, 100); });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && document.getElementById('setupOverlay').classList.contains('show')) {
-            confirmSetup();
-        }
-        if (e.key === 'Enter' && document.getElementById('goalOverlay').classList.contains('show')) {
-            confirmGoalModal();
-        }
-        if (e.key === 'Escape' && document.getElementById('goalOverlay').classList.contains('show')) {
-            closeGoalModal();
-        }
-        if (e.key === 'Escape' && document.getElementById('clearConfirmOverlay').classList.contains('show')) {
-            closeClearConfirm();
+    // 打針刻度與劑量
+    const sorted = doses.slice().sort(function(a, b) { return getEffectiveTime(a) - getEffectiveTime(b); });
+    let lastLabelX = -999;
+    sorted.forEach(function(d) {
+        const x = X(getEffectiveTime(d));
+        if (x < pad.left - 1 || x > W - pad.right + 1) return;
+        ctx.fillStyle = 'rgba(91,127,255,.32)';
+        ctx.fillRect(x - 1, pad.top + chartH - 6, 2, 6);
+        if (x - lastLabelX >= 20) {
+            ctx.font = '7px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(6,6,8,.9)';
+            ctx.strokeText(d.mg.toFixed(1), x, pad.top + chartH - 8);
+            ctx.fillStyle = '#8ea8ff';
+            ctx.fillText(d.mg.toFixed(1), x, pad.top + chartH - 8);
+            lastLabelX = x;
         }
     });
-    </script>
+
+    // x 軸
+    ctx.fillStyle = '#6d6f85';
+    ctx.font = '8px sans-serif';
+    const ticks = 5;
+    for (let i = 0; i <= ticks; i++) {
+        const ts = rangeStart + ((rangeEnd - rangeStart) / ticks) * i;
+        ctx.textAlign = i === 0 ? 'left' : (i === ticks ? 'right' : 'center');
+        ctx.fillText(fmtMD(ts), X(ts), H - 3);
+    }
+    ctx.textAlign = 'left';
+    ctx.fillText('相對濃度', pad.left + 2, pad.top - 5);
+
+    pkGeom[canvas.id] = { pad: pad, chartW: chartW, chartH: chartH, W: W, H: H,
+        rangeStart: rangeStart, rangeEnd: rangeEnd, yMax: yMax };
+
+    // hover
+    const ht = pkHover[canvas.id];
+    if (ht != null) drawPkHover(canvas, ht);
+}
+
+function drawPkHover(canvas, ts) {
+    const g = pkGeom[canvas.id];
+    const tip = document.getElementById(canvas.id + 'Tip');
+    if (!g) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const x = g.pad.left + ((ts - g.rangeStart) / (g.rangeEnd - g.rangeStart)) * g.chartW;
+    if (x < g.pad.left - 2 || x > g.W - g.pad.right + 2) { if (tip) tip.classList.remove('show'); return; }
+    const c = getPkAtTime(ts);
+    const y = g.pad.top + g.chartH - (c / g.yMax) * g.chartH;
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(255,255,255,.4)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, g.pad.top); ctx.lineTo(x, g.pad.top + g.chartH); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    if (tip) {
+        tip.textContent = fmtDateTime(ts) + '　' + c.toFixed(2) + ' mg';
+        tip.style.left = Math.min(g.W - 40, Math.max(40, x)) + 'px';
+        tip.classList.add('show');
+    }
+}
+
+function bindPk(canvas) {
+    if (!canvas || canvas._bound) return;
+    canvas._bound = true;
+    const move = function(ev) {
+        const g = pkGeom[canvas.id];
+        if (!g) return;
+        const rect = canvas.getBoundingClientRect();
+        const px = ev.clientX - rect.left;
+        const ratio = (px - g.pad.left) / g.chartW;
+        const tip = document.getElementById(canvas.id + 'Tip');
+        if (ratio < -0.03 || ratio > 1.03) {
+            pkHover[canvas.id] = null;
+            if (tip) tip.classList.remove('show');
+            renderPk(canvas);
+            return;
+        }
+        pkHover[canvas.id] = g.rangeStart + Math.min(1, Math.max(0, ratio)) * (g.rangeEnd - g.rangeStart);
+        renderPk(canvas);
+    };
+    canvas.addEventListener('pointermove', move);
+    canvas.addEventListener('pointerdown', move);
+    canvas.addEventListener('pointerleave', function(ev) {
+        if (ev.pointerType === 'touch') return;
+        pkHover[canvas.id] = null;
+        const tip = document.getElementById(canvas.id + 'Tip');
+        if (tip) tip.classList.remove('show');
+        renderPk(canvas);
+    });
+    canvas.addEventListener('pointercancel', function() {
+        pkHover[canvas.id] = null;
+        const tip = document.getElementById(canvas.id + 'Tip');
+        if (tip) tip.classList.remove('show');
+        renderPk(canvas);
+    });
+}
+
+let pkRaf = 0;
+function schedulePk() {
+    if (pkRaf) return;
+    pkRaf = requestAnimationFrame(function() {
+        pkRaf = 0;
+        renderPk(document.getElementById('pkChartHome'));
+        renderPk(document.getElementById('pkChartTrend'));
+    });
+}
+
+/* ═══════════════ 體重趨勢圖 ═══════════════ */
+function renderWeightChart() {
+    const canvas = document.getElementById('weightChart');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = window.devicePixelRatio || 1;
+    const pxW = Math.round(rect.width * dpr), pxH = Math.round(rect.height * dpr);
+    if (canvas.width !== pxW || canvas.height !== pxH) { canvas.width = pxW; canvas.height = pxH; }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = rect.width, H = rect.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const all = getSortedWeights();
+    if (!all.length) {
+        ctx.fillStyle = '#55576b'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('尚無體重紀錄', W / 2, H / 2 + 4);
+        document.getElementById('weightChartSub').textContent = '—';
+        return;
+    }
+
+    const now = Date.now();
+    const endT = now;
+    const startT = trendDays > 0 ? now - trendDays * 86400000 : all[0].time - 86400000;
+    const inRange = all.filter(function(w) { return w.time >= startT; });
+    const before = all.filter(function(w) { return w.time < startT; }).slice(-1);
+    const line = before.concat(inRange);
+    if (line.length < 2 && inRange.length < 1) {
+        ctx.fillStyle = '#55576b'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('這個區間沒有資料', W / 2, H / 2 + 4);
+        return;
+    }
+
+    const goal = getGoal();
+    const vals = line.map(function(p) { return p.val; });
+    if (goal.target > 0) vals.push(goal.target);
+    let minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
+    if (maxV - minV < 1.5) { minV -= 0.8; maxV += 0.8; }
+    minV = Math.floor(minV - 0.3);
+    maxV = Math.ceil(maxV + 0.3);
+
+    const pad = { top: 14, bottom: 30, left: 32, right: 12 };
+    const chartW = W - pad.left - pad.right;
+    const chartH = H - pad.top - pad.bottom;
+    const X = function(t) { return pad.left + ((t - startT) / Math.max(1, endT - startT)) * chartW; };
+    const Y = function(v) { return pad.top + chartH - ((v - minV) / (maxV - minV)) * chartH; };
+
+    // 格線 + y 標
+    ctx.strokeStyle = 'rgba(255,255,255,.05)';
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i <= 3; i++) {
+        const y = pad.top + chartH - (chartH / 3) * i;
+        ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+        ctx.fillStyle = '#6d6f85'; ctx.font = '9px sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText((minV + (maxV - minV) / 3 * i).toFixed(1), pad.left - 5, y + 3);
+    }
+
+    // 目標線
+    if (goal.target > 0 && goal.target >= minV && goal.target <= maxV) {
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(67,201,138,.55)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(pad.left, Y(goal.target)); ctx.lineTo(W - pad.right, Y(goal.target)); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#5fd7a0'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('目標 ' + goal.target.toFixed(1), pad.left + 3, Y(goal.target) - 4);
+    }
+
+    // 面積
+    if (line.length >= 2) {
+        const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + chartH);
+        grad.addColorStop(0, 'rgba(91,127,255,.28)');
+        grad.addColorStop(1, 'rgba(91,127,255,0)');
+        ctx.beginPath();
+        line.forEach(function(p, i) {
+            const x = X(p.time), y = Y(p.val);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.lineTo(X(line[line.length - 1].time), pad.top + chartH);
+        ctx.lineTo(X(line[0].time), pad.top + chartH);
+        ctx.closePath();
+        ctx.fillStyle = grad; ctx.fill();
+
+        ctx.beginPath();
+        line.forEach(function(p, i) {
+            const x = X(p.time), y = Y(p.val);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#5b7fff'; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.stroke();
+    }
+
+    // 資料點
+    inRange.forEach(function(p) {
+        ctx.beginPath();
+        ctx.arc(X(p.time), Y(p.val), 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#9db4ff'; ctx.fill();
+    });
+
+    // 打針刻度（顏色分劑量）
+    doses.forEach(function(d) {
+        const t = getEffectiveTime(d);
+        if (t < startT || t > endT) return;
+        const x = X(t);
+        ctx.fillStyle = doseColor(d.mg);
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(x - 1, pad.top + chartH + 3, 2, 7);
+        ctx.globalAlpha = 1;
+    });
+
+    // x 軸
+    ctx.fillStyle = '#6d6f85'; ctx.font = '8px sans-serif';
+    for (let i = 0; i <= 4; i++) {
+        const ts = startT + ((endT - startT) / 4) * i;
+        const x = X(ts);
+        ctx.textAlign = i === 0 ? 'left' : (i === 4 ? 'right' : 'center');
+        ctx.fillText(fmtMD(ts), x, H - 3);
+    }
+
+    // 摘要
+    const first = inRange[0] || line[0];
+    const last = line[line.length - 1];
+    const diff = last.val - first.val;
+    document.getElementById('weightChartSub').textContent =
+        first.val.toFixed(1) + ' → ' + last.val.toFixed(1) + ' kg（' +
+        (diff > 0 ? '+' : '') + diff.toFixed(1) + '）';
+}
+
+/* ═══════════════ 記錄列表／週表／部位 ═══════════════ */
+function getRangeStart() {
+    const now = new Date();
+    if (logRange === 'week') {
+        const d = new Date(now);
+        d.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+        d.setHours(0, 0, 0, 0);
+        return d.getTime();
+    }
+    if (logRange === 'month') return new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    if (logRange === 'year') return new Date(now.getFullYear(), 0, 1).getTime();
+    return 0;
+}
+
+function renderLogs() {
+    const start = getRangeStart();
+    const items = [];
+    if (logType === 'all' || logType === 'dose') {
+        doses.forEach(function(d) {
+            const t = getEffectiveTime(d);
+            if (t < start) return;
+            items.push({ type: 'dose', id: d.id, time: t,
+                tag: '注射',
+                text: d.mg + ' mg ' + (d.site || '') + (d.isBackfill ? '（補）' : '') });
+        });
+    }
+    if (logType === 'all' || logType === 'weight') {
+        weights.forEach(function(w) {
+            if (w.time < start) return;
+            let txt = w.val + ' kg';
+            if (w.extra && w.extra.pFat != null) txt += '｜體脂 ' + w.extra.pFat + '%';
+            if (w.extra && w.extra.waist != null) txt += '｜腰 ' + w.extra.waist + 'cm';
+            items.push({ type: 'weight', id: w.id, time: w.time, tag: '體重', text: txt });
+        });
+    }
+    if (logType === 'all' || logType === 'side') {
+        sides.forEach(function(s) {
+            if (s.time < start) return;
+            const sev = ['無', '輕', '中', '重'][s.severity] || '';
+            const tags = (s.tags || []).join(' · ');
+            let txt = (tags || '無症狀') + (sev ? '｜' + sev : '');
+            if (s.note) txt += '｜' + s.note;
+            items.push({ type: 'side', id: s.id, time: s.time, tag: '體感', text: txt });
+        });
+    }
+    items.sort(function(a, b) { return b.time - a.time; });
+
+    const label = { week: '本週', month: '本月', year: '今年', all: '全部' }[logRange] || '全部';
+    document.getElementById('logCount').textContent = items.length ? items.length + ' 筆・' + label : label;
+    const box = document.getElementById('logList');
+    if (!items.length) {
+        box.innerHTML = '<div class="log-empty">' + label + '還沒有紀錄</div>';
+        return;
+    }
+    box.innerHTML = items.map(function(it) {
+        return '<div class="log-item">' +
+            '<div class="log-left">' +
+            '<span class="log-tag ' + it.type + '">' + it.tag + '</span>' +
+            '<span class="log-time">' + fmtDateTime(it.time) + '</span>' +
+            '<span class="log-value">' + escapeHTML(it.text) + '</span>' +
+            '</div>' +
+            '<button class="log-del" onclick="deleteLog(\'' + it.type + '\',' + it.id + ')">✕</button>' +
+            '</div>';
+    }).join('');
+}
+
+function renderWeekTable() {
+    const rows = weeksSummary(6);
+    const el = document.getElementById('weekTable');
+    const head = ['週別', '劑量', '平均體重', '週變化', '體感'];
+    let html = head.map(function(h) { return '<div class="th">' + h + '</div>'; }).join('');
+    rows.forEach(function(r) {
+        const mgTxt = r.count ? (r.mg.toFixed(1) + ' mg') : '—';
+        const wTxt = r.avgW != null ? r.avgW.toFixed(1) : '—';
+        let dTxt = '—', cls = 'dim';
+        if (r.delta != null) {
+            dTxt = (r.delta > 0 ? '+' : '') + r.delta.toFixed(1);
+            cls = r.delta < 0 ? 'up' : (r.delta > 0 ? 'down' : 'dim');
+        }
+        html += '<div class="td">' + fmtMD(r.start) + '</div>' +
+            '<div class="td' + (r.count ? '' : ' dim') + '">' + mgTxt + '</div>' +
+            '<div class="td' + (r.avgW != null ? '' : ' dim') + '">' + wTxt + '</div>' +
+            '<div class="td ' + (cls === 'dim' ? 'dim' : cls) + '">' + dTxt + '</div>' +
+            '<div class="td' + (r.sides ? '' : ' dim') + '">' + (r.sides || '—') + '</div>';
+    });
+    el.innerHTML = html;
+}
+
+function renderSiteStats() {
+    const count = getSiteStats();
+    const max = Math.max(1, Math.max.apply(null, SITE_LIST.map(function(s) { return count[s]; })));
+    const el = document.getElementById('siteStats');
+    el.innerHTML = SITE_LIST.map(function(s) {
+        const n = count[s];
+        return '<div class="site-row"><span class="nm">' + s + '</span>' +
+            '<span class="track"><i style="width:' + ((n / max) * 100) + '%"></i></span>' +
+            '<span class="n">' + n + '</span></div>';
+    }).join('');
+    const sug = getSiteSuggestion();
+    document.getElementById('siteSuggestLine').textContent = sug
+        ? '建議 ' + sug.site + (sug.days === null ? '（沒打過）' : '（' + Math.floor(sug.days) + ' 天前）')
+        : '--';
+}
+
+/* ═══════════════ 更多 ═══════════════ */
+function renderMore() {
+    const sel = document.getElementById('userSelect');
+    sel.innerHTML = users.map(function(u) {
+        return '<option value="' + escapeHTML(u) + '"' + (u === currentUser ? ' selected' : '') + '>' + escapeHTML(u) + '</option>';
+    }).join('');
+    document.getElementById('userPillName').textContent = currentUser || '--';
+
+    const goal = getGoal();
+    document.getElementById('goalNow').textContent = goal.target > 0
+        ? goal.target.toFixed(1) + ' kg（起始 ' + (goal.start || 0).toFixed(1) + '）'
+        : '--';
+
+    const mg = doses.reduce(function(s, d) { return s + d.mg; }, 0);
+    const cost = doses.reduce(function(s, d) { return s + (d.penPrice || 0); }, 0);
+    const cap = doses.reduce(function(s, d) { return s + (d.penTotalCap || 0); }, 0);
+    document.getElementById('statDoses').textContent = doses.length + ' 次';
+    document.getElementById('statMg').textContent = mg.toFixed(1) + ' mg';
+    document.getElementById('statCost').textContent = cost ? cost.toLocaleString() + ' 元' : '--';
+    document.getElementById('statPerMg').textContent = (cost && cap) ? (cost / cap).toFixed(1) + ' 元/mg' : '--';
+    const start = getStartWeight();
+    const latest = getLatestWeight();
+    document.getElementById('statLoss').textContent = (start != null && latest)
+        ? (start - latest.val > 0 ? '−' : '+') + Math.abs(start - latest.val).toFixed(1) + ' kg'
+        : '--';
+    document.getElementById('statTotal').textContent = (doses.length + weights.length + sides.length) + ' 筆';
+
+    const rb = document.getElementById('restoreBtn');
+    rb.style.display = LS.get(getUserKey('backup')) ? 'inline-flex' : 'none';
+    document.getElementById('notifState').textContent = notifGranted ? '已啟用' : '未啟用';
+    const rt = LS.get(getUserKey('reminder'));
+    if (rt) document.getElementById('reminderTime').value = rt;
+    document.getElementById('storageWarn').classList.toggle('show', !LS.isPersistent());
+}
+
+/* ═══════════════ 統一重繪 ═══════════════ */
+function refresh() {
+    if (!currentUser) return;
+    renderHome();
+    renderWeightChart();
+    renderLogs();
+    renderWeekTable();
+    renderSiteStats();
+    renderMore();
+    updateBodyMapClasses();
+    updateSiteCaption();
+    updatePenUI();
+    document.getElementById('trendPkNow').textContent = doses.length ? getCurrentPk().toFixed(2) + ' mg' : '--';
+    updatePkNote();
+    schedulePk();
+}
+
+function renderAll() { refresh(); }
+
+function updatePenUI() {
+    const pen = getActivePen();
+    const usedBox = document.getElementById('penUsedBox');
+    const newGroup = document.getElementById('penNewGroup');
+    const title = document.getElementById('penStateTitle');
+    const sub = document.getElementById('penStateSub');
+    if (!usedBox) return;
+    if (pen.active) {
+        usedBox.style.display = 'block';
+        newGroup.style.display = 'none';
+        title.textContent = '目前這支筆';
+        sub.textContent = '剩餘 ' + pen.remain.toFixed(1) + ' / ' + pen.cap.toFixed(1) + ' mg';
+        document.getElementById('penUsedText').textContent =
+            '這次直接從同一支筆抽藥，不需要再填容量。用完之後再記一筆新的「新筆容量」就會換算新的一支。';
+    } else {
+        usedBox.style.display = 'none';
+        newGroup.style.display = 'block';
+        title.textContent = '新開一支筆';
+        sub.textContent = doses.length ? '上一支已用完' : '第一次記錄';
+    }
+}
+
+/* ═══════════════ 新增紀錄 ═══════════════ */
+function addDose() {
+    const timeVal = document.getElementById('doseTime').value;
+    const mg = parseFloat(document.getElementById('doseMg').value);
+    if (!timeVal) { showToast('請選擇施打時間'); return; }
+    if (isNaN(mg) || mg <= 0 || mg > 60) { showToast('請輸入有效劑量'); return; }
+    if (!pendingSite) { showToast('請在人體圖上點選注射部位'); return; }
+    const pickedSite = pendingSite;
+
+    const isBackfill = document.getElementById('isBackfill').checked;
+    const pen = getActivePen();
+    let cap = null, price = null;
+    if (!pen.active) {
+        cap = parseFloat(document.getElementById('penTotalCap').value) || null;
+        price = parseFloat(document.getElementById('penPrice').value) || null;
+    } else if (pen.cap && pen.cap > 0 && pen.price) {
+        // 同一支筆的價格記在開筆那一筆，這裡不重複計價
+        cap = null; price = null;
+    }
+
+    const userTime = new Date(timeVal).getTime();
+    if (isNaN(userTime)) { showToast('時間格式不對'); return; }
+
+    doses.push({
+        id: Date.now(),
+        time: userTime,
+        effectiveTime: isBackfill ? Date.now() : userTime,
+        isBackfill: isBackfill,
+        mg: mg,
+        site: pendingSite,
+        penTotalCap: cap,
+        penPrice: price
+    });
+    doses.sort(function(a, b) { return a.time - b.time; });
+    saveAll();
+
+    document.getElementById('penTotalCap').value = '';
+    document.getElementById('penPrice').value = '';
+    document.getElementById('isBackfill').checked = false;
+    document.getElementById('doseTime').value = nowLocalInput();
+    document.getElementById('doseMg').value = '';
+    document.querySelectorAll('#mgChips button').forEach(function(b) { b.classList.remove('active'); });
+    pendingSite = null;
+
+    refresh();
+    go('home');
+    showToast((isBackfill ? '已補填：' : '已記下這一針：') + mg + ' mg／' + pickedSite);
+}
+
+function addWeight() {
+    const date = document.getElementById('weightDate').value;
+    const val = parseFloat(document.getElementById('weightVal').value);
+    if (!date) { showToast('請選日期'); return; }
+    if (isNaN(val) || val <= 0 || val > 400) { showToast('請輸入有效體重'); return; }
+    const pFatRaw = document.getElementById('pFat').value;
+    const pFat = pFatRaw === '' ? null : parseFloat(pFatRaw);
+    if (pFat !== null && (isNaN(pFat) || pFat < 0 || pFat > 100)) { showToast('體脂率須 0–100'); return; }
+    const waistRaw = document.getElementById('waist').value;
+    const waist = waistRaw === '' ? null : parseFloat(waistRaw);
+
+    weights = weights.filter(function(w) { return w.date !== date; });
+    weights.push({ id: Date.now(), date: date, val: val, extra: { pFat: pFat, waist: waist }, time: dateToLocalTime(date) });
+    weights.sort(function(a, b) { return a.time - b.time; });
+    saveAll();
+
+    document.getElementById('weightVal').value = '';
+    document.getElementById('pFat').value = '';
+    document.getElementById('waist').value = '';
+    showToast('已記錄體重 ' + val.toFixed(1) + ' kg');
+    refresh();
+    go('home');
+}
+
+function saveSide() {
+    const custom = document.getElementById('customSide').value.trim();
+    const tags = selectedTags.slice();
+    if (custom) tags.push(custom);
+    const note = document.getElementById('sideNote').value.trim();
+    if (!tags.length && !note) { showToast('請選症狀或寫備註'); return; }
+    const date = todayLocalISO();
+    sides = sides.filter(function(s) { return s.date !== date; });
+    sides.push({ id: Date.now(), date: date, tags: tags, severity: sideSeverity, note: note, time: Date.now() });
+    saveAll();
+
+    selectedTags = [];
+    document.querySelectorAll('#sideTags .tag').forEach(function(el) { el.classList.remove('active'); });
+    document.getElementById('customSide').value = '';
+    document.getElementById('sideNote').value = '';
+    showToast('已記錄今天的體感');
+    refresh();
+    go('home');
+}
+
+function deleteLog(type, id) {
+    if (!confirm('刪掉這筆？')) return;
+    if (type === 'dose') doses = doses.filter(function(d) { return d.id !== id; });
+    if (type === 'weight') weights = weights.filter(function(w) { return w.id !== id; });
+    if (type === 'side') sides = sides.filter(function(s) { return s.id !== id; });
+    saveAll();
+    showToast('已刪除');
+    refresh();
+}
+
+/* ═══════════════ 使用者 ═══════════════ */
+function renderUserSelect() { renderMore(); }
+
+function createFirstUser() {
+    const name = document.getElementById('welcomeName').value.trim();
+    if (!name) { showToast('請輸入暱稱'); return; }
+    if (users.indexOf(name) >= 0) { showToast('這個名字已經有了'); return; }
+    users = [name];
+    LS.set(STORAGE_KEY, JSON.stringify(users));
+    currentUser = name;
+    LS.set('mf_current_user', name);
+    doses = []; weights = []; sides = [];
+    saveAll();
+    document.getElementById('welcomeOverlay').classList.remove('show');
+    document.getElementById('mainApp').classList.add('show');
+    ensureDefaults(true);
+    document.getElementById('setupOverlay').classList.add('show');
+    setTimeout(function() { document.getElementById('setupStartWeight').focus(); }, 150);
+    enableNotify(true);
+}
+
+function confirmSetup() {
+    const start = parseFloat(document.getElementById('setupStartWeight').value);
+    const target = parseFloat(document.getElementById('setupTargetWeight').value);
+    const err = document.getElementById('setupError');
+    if (isNaN(start) || start <= 0 || start > 400) { err.textContent = '請輸入有效體重'; err.classList.add('show'); return; }
+    if (isNaN(target) || target <= 0 || target > 400) { err.textContent = '請輸入有效目標'; err.classList.add('show'); return; }
+    if (target >= start) { err.textContent = '目標要小於起始體重'; err.classList.add('show'); return; }
+    err.classList.remove('show');
+    const today = todayLocalISO();
+    weights.push({ id: Date.now(), date: today, val: start, extra: { pFat: null, waist: null }, time: dateToLocalTime(today) });
+    weights.sort(function(a, b) { return a.time - b.time; });
+    setGoal(target);
+    saveAll();
+    document.getElementById('setupOverlay').classList.remove('show');
+    document.getElementById('setupStartWeight').value = '';
+    document.getElementById('setupTargetWeight').value = '';
+    showToast('設定完成，先記第一針');
+    ensureDefaults(true);
+    refresh();
+    go('log');
+    setLogForm('dose');
+}
+
+function switchUser(name) {
+    if (!name || name === currentUser) return;
+    currentUser = name;
+    LS.set('mf_current_user', name);
+    loadUserData();
+    pendingSite = null;
+    selectedTags = [];
+    document.querySelectorAll('#sideTags .tag').forEach(function(el) { el.classList.remove('active'); });
+    ensureDefaults(true);
+    refresh();
+    showToast('切換到「' + name + '」');
+}
+
+function addUser() {
+    const raw = prompt('新使用者名稱：');
+    if (raw === null) return;
+    const name = raw.trim();
+    if (!name) { showToast('名稱不可空白'); return; }
+    if (name.length > 20) { showToast('名稱少於 20 字'); return; }
+    if (users.indexOf(name) >= 0) { showToast('名稱已存在'); return; }
+    users.push(name);
+    LS.set(STORAGE_KEY, JSON.stringify(users));
+    currentUser = name;
+    LS.set('mf_current_user', name);
+    doses = []; weights = []; sides = [];
+    saveAll();
+    ensureDefaults(true);
+    refresh();
+    document.getElementById('setupOverlay').classList.add('show');
+    document.getElementById('setupStartWeight').value = '';
+    document.getElementById('setupTargetWeight').value = '';
+    document.getElementById('setupError').classList.remove('show');
+    setTimeout(function() { document.getElementById('setupStartWeight').focus(); }, 150);
+}
+
+function deleteUser() {
+    if (users.length <= 1) { showToast('至少要留一位使用者'); return; }
+    if (!confirm('刪除「' + currentUser + '」和他所有資料？')) return;
+    LS.remove(getUserKey('doses'));
+    LS.remove(getUserKey('weights'));
+    LS.remove(getUserKey('sides'));
+    LS.remove(getUserKey('backup'));
+    LS.remove(getUserKey('reminder'));
+    LS.remove('mf_' + currentUser + '_goal');
+    users = users.filter(function(u) { return u !== currentUser; });
+    LS.set(STORAGE_KEY, JSON.stringify(users));
+    currentUser = users[0];
+    LS.set('mf_current_user', currentUser);
+    loadUserData();
+    refresh();
+    showToast('已切換到「' + currentUser + '」');
+}
+
+/* ═══════════════ 目標 ═══════════════ */
+function openGoalModal() {
+    if (getStartWeight() === null) { showToast('先記一筆體重'); return; }
+    const goal = getGoal();
+    document.getElementById('goalModalInput').value = goal.target || '';
+    document.getElementById('goalModalError').classList.remove('show');
+    document.getElementById('goalOverlay').classList.add('show');
+    setTimeout(function() { document.getElementById('goalModalInput').focus(); }, 120);
+}
+function closeGoalModal() { document.getElementById('goalOverlay').classList.remove('show'); }
+function confirmGoalModal() {
+    const target = parseFloat(document.getElementById('goalModalInput').value);
+    const start = getStartWeight();
+    const err = document.getElementById('goalModalError');
+    if (start === null) { showToast('先記一筆體重'); return; }
+    if (isNaN(target) || target <= 0) { err.textContent = '請輸入有效目標'; err.classList.add('show'); return; }
+    if (target >= start) { err.textContent = '目標要小於起始體重'; err.classList.add('show'); return; }
+    err.classList.remove('show');
+    setGoal(target);
+    closeGoalModal();
+    showToast('目標已更新');
+    refresh();
+}
+
+/* ═══════════════ 資料進出 ═══════════════ */
+function takeSnapshot() {
+    if (!currentUser) return;
+    LS.set(getUserKey('backup'), JSON.stringify({
+        user: currentUser, doses: doses, weights: weights, sides: sides,
+        goal: LS.get('mf_' + currentUser + '_goal'), savedAt: Date.now()
+    }));
+}
+
+function exportJSON() {
+    const goalRaw = LS.get('mf_' + currentUser + '_goal');
+    let goal = null;
+    try { goal = goalRaw ? JSON.parse(goalRaw) : null; } catch (err) { goal = null; }
+    const data = {
+        user: currentUser, version: '10.0',
+        doses: doses, weights: weights, sides: sides,
+        goal: goal, exported: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mounflow_' + currentUser + '_' + todayLocalISO() + '.json';
+    a.click();
+    setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
+    showToast('已匯出 JSON');
+}
+
+function exportCSV() {
+    const rows = [['日期', '類型', '數值', '嚴重度', '備註']];
+    doses.forEach(function(d) {
+        rows.push([new Date(d.time).toLocaleString('zh-TW'), '注射', d.mg + ' mg', '',
+            d.site + (d.isBackfill ? '（補填）' : '')]);
+    });
+    weights.forEach(function(w) {
+        rows.push([w.date, '體重', w.val + ' kg', '',
+            '體脂 ' + (w.extra && w.extra.pFat != null ? w.extra.pFat : '--') + '%' +
+            (w.extra && w.extra.waist != null ? '／腰 ' + w.extra.waist + 'cm' : '')]);
+    });
+    sides.forEach(function(s) {
+        rows.push([s.date, '體感', (s.tags || []).join('; '), ['無', '輕', '中', '重'][s.severity] || '', s.note || '']);
+    });
+    const csv = rows.map(function(r) {
+        return r.map(function(cell) {
+            const s = String(cell == null ? '' : cell);
+            return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        }).join(',');
+    }).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mounflow_' + currentUser + '_' + todayLocalISO() + '.csv';
+    a.click();
+    setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
+    showToast('已匯出 CSV');
+}
+
+function importData(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onerror = function() { showToast('讀檔失敗'); };
+    reader.onload = function(e) {
+        let data;
+        try { data = JSON.parse(e.target.result); } catch (err) { showToast('不是有效的 JSON'); return; }
+        if (!data || !Array.isArray(data.doses) || !Array.isArray(data.weights) || !Array.isArray(data.sides)) {
+            showToast('檔案格式不符（缺 doses / weights / sides）');
+            return;
+        }
+        const cleanDoses = data.doses.filter(function(d) { return d && parseFloat(d.mg) > 0 && Number(d.time) > 0; })
+            .map(function(d, i) {
+                return {
+                    id: Number(d.id) || Date.now() + i,
+                    time: Number(d.time),
+                    effectiveTime: Number(d.effectiveTime) || Number(d.time),
+                    isBackfill: !!d.isBackfill,
+                    mg: parseFloat(d.mg),
+                    site: d.site === '手臂' ? '右手臂' : (d.site || ''),
+                    penTotalCap: parseFloat(d.penTotalCap) || null,
+                    penPrice: parseFloat(d.penPrice) || null
+                };
+            });
+        const cleanWeights = data.weights.filter(function(w) { return w && w.date && parseFloat(w.val) > 0; })
+            .map(function(w, i) {
+                return {
+                    id: Number(w.id) || Date.now() + i,
+                    date: w.date,
+                    val: parseFloat(w.val),
+                    extra: {
+                        pFat: (w.extra && w.extra.pFat != null && !isNaN(parseFloat(w.extra.pFat))) ? parseFloat(w.extra.pFat) : null,
+                        waist: (w.extra && w.extra.waist != null && !isNaN(parseFloat(w.extra.waist))) ? parseFloat(w.extra.waist) : null
+                    },
+                    time: Number(w.time) || dateToLocalTime(w.date)
+                };
+            });
+        const cleanSides = data.sides.filter(function(s) { return s && s.date; })
+            .map(function(s, i) {
+                return {
+                    id: Number(s.id) || Date.now() + i,
+                    date: s.date,
+                    tags: Array.isArray(s.tags) ? s.tags.map(String) : [],
+                    severity: typeof s.severity === 'number' ? s.severity : 1,
+                    note: typeof s.note === 'string' ? s.note : '',
+                    time: Number(s.time) || dateToLocalTime(s.date)
+                };
+            });
+        if (!confirm('匯入會覆蓋「' + currentUser + '」目前的資料（注射 ' + cleanDoses.length +
+            '／體重 ' + cleanWeights.length + '／體感 ' + cleanSides.length + ' 筆）。原資料會先備份，繼續？')) return;
+        takeSnapshot();
+        doses = cleanDoses.sort(function(a, b) { return a.time - b.time; });
+        weights = cleanWeights.sort(function(a, b) { return a.time - b.time; });
+        sides = cleanSides.sort(function(a, b) { return a.time - b.time; });
+        if (data.goal && parseFloat(data.goal.target) > 0) {
+            LS.set('mf_' + currentUser + '_goal', JSON.stringify({
+                start: parseFloat(data.goal.start) || 0,
+                target: parseFloat(data.goal.target)
+            }));
+        }
+        saveAll();
+        showToast('匯入完成');
+        refresh();
+        go('home');
+    };
+    reader.readAsText(file);
+}
+
+function restoreBackup() {
+    const raw = LS.get(getUserKey('backup'));
+    if (!raw) { showToast('沒有備份'); return; }
+    let snap;
+    try { snap = JSON.parse(raw); } catch (err) { showToast('備份檔損毀'); return; }
+    if (!confirm('還原 ' + new Date(snap.savedAt).toLocaleString('zh-TW') + ' 的備份？目前資料會被覆蓋。')) return;
+    doses = Array.isArray(snap.doses) ? snap.doses : [];
+    weights = Array.isArray(snap.weights) ? snap.weights : [];
+    sides = Array.isArray(snap.sides) ? snap.sides : [];
+    if (snap.goal) LS.set('mf_' + currentUser + '_goal', snap.goal);
+    LS.remove(getUserKey('backup'));
+    saveAll();
+    refresh();
+    showToast('已還原');
+}
+
+function openClearConfirm() { document.getElementById('clearConfirmOverlay').classList.add('show'); }
+function closeClearConfirm() { document.getElementById('clearConfirmOverlay').classList.remove('show'); }
+function confirmClearAll() {
+    closeClearConfirm();
+    takeSnapshot();
+    doses = []; weights = []; sides = [];
+    saveAll();
+    showToast('已清空（可用還原救回）');
+    refresh();
+}
+
+/* ═══════════════ 通知 ═══════════════ */
+function enableNotify(silent) {
+    if (!('Notification' in window)) { if (!silent) showToast('這個瀏覽器不支援通知'); return; }
+    if (Notification.permission === 'granted') {
+        notifGranted = true;
+        if (!silent) showToast('通知已啟用');
+        return;
+    }
+    if (Notification.permission === 'denied') {
+        if (!silent) showToast('通知被封鎖，請到瀏覽器設定開啟');
+        return;
+    }
+    Notification.requestPermission().then(function(p) {
+        notifGranted = (p === 'granted');
+        if (!silent) showToast(notifGranted ? '通知已啟用' : '未開啟通知');
+        renderMore();
+    });
+}
+function notify(title, body) {
+    if (!notifGranted) return;
+    try {
+        new Notification(title, {
+            body: body,
+            icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">💊</text></svg>'
+        });
+    } catch (err) {}
+}
+
+/* ═══════════════ 模擬補針 ═══════════════ */
+function setSim(v) {
+    simMg = v;
+    document.querySelectorAll('#simChips .chip').forEach(function(c) {
+        c.classList.toggle('active', parseFloat(c.dataset.sim) === v);
+    });
+    renderPk(document.getElementById('pkChartTrend'));
+    updatePkNote();
+}
+
+function updatePkNote() {
+    const el = document.getElementById('trendPkNote');
+    if (!el) return;
+    if (!doses.length) { el.textContent = '記錄注射後就會畫出濃度曲線。'; return; }
+    const cross = predictThresholdCross();
+    const parts = [];
+    const pkNow = getCurrentPk();
+    const last = getLastDose();
+    const hrsSince = last ? (Date.now() - last.time) / 3600000 : null;
+    if (hrsSince != null && hrsSince < 12 && pkNow < THRESHOLD) {
+        let peakV = 0, peakT = Date.now();
+        for (let h = 0; h <= 24 * 6; h += 2) {
+            const v = getPkAtTime(Date.now() + h * 3600000);
+            if (v > peakV) { peakV = v; peakT = Date.now() + h * 3600000; }
+        }
+        parts.push('這一針還在吸收，約 ' + fmtMD(peakT) + ' 到峰值 ' + peakV.toFixed(1) + '。');
+    } else if (cross && cross > Date.now()) {
+        parts.push('照目前紀錄推估，' + fmtMD(cross) + ' 會跌破閾值（' + THRESHOLD + '）。');
+    } else {
+        parts.push('目前濃度 ' + pkNow.toFixed(2) + '，' + (pkNow >= THRESHOLD ? '還在閾值之上。' : '已低於閾值。'));
+    }
+    if (simMg > 0) {
+        const now = Date.now();
+        let peakV = 0, peakT = now;
+        for (let h = 0; h <= 24 * 20; h += 2) {
+            const v = getPkAtTime(now + h * 3600000) + calcConcentration(simMg, h);
+            if (v > peakV) { peakV = v; peakT = now + h * 3600000; }
+        }
+        parts.push('綠色虛線＝若現在補 ' + simMg + ' mg，約 ' + fmtMD(peakT) + ' 到 ' +
+            peakV.toFixed(1) + '（模型推估，不是建議劑量）。');
+    }
+    el.textContent = parts.join(' ');
+}
+
+/* ═══════════════ 篩選 ═══════════════ */
+function setLogRange(range) {
+    logRange = range;
+    document.querySelectorAll('#logRangeChips .chip').forEach(function(c) {
+        c.classList.toggle('active', c.dataset.range === range);
+    });
+    renderLogs();
+}
+function setLogType(type) {
+    logType = type;
+    document.querySelectorAll('#logTypeChips .chip').forEach(function(c) {
+        c.classList.toggle('active', c.dataset.type === type);
+    });
+    renderLogs();
+}
+function setTrendRange(days) {
+    trendDays = days;
+    document.querySelectorAll('#trendRangeChips .chip').forEach(function(c) {
+        c.classList.toggle('active', parseInt(c.dataset.days, 10) === days);
+    });
+    renderWeightChart();
+}
+function setSeverity(v) {
+    sideSeverity = v;
+    document.querySelectorAll('#sevRow button').forEach(function(b) {
+        b.classList.toggle('active', parseInt(b.dataset.sev, 10) === v);
+    });
+}
+
+/* ═══════════════ 初始化 ═══════════════ */
+function buildTags() {
+    const box = document.getElementById('sideTags');
+    const allow = {};
+    const renderGroup = function(g) {
+        return '<div class="tag-title" style="margin-top:10px">' + g.title + '</div>' +
+            '<div class="tag-list">' + g.tags.map(function(t) {
+                allow[t] = true;
+                return '<button class="tag" data-tag="' + escapeHTML(t) + '" onclick="toggleTag(this)">' + escapeHTML(t) + '</button>';
+            }).join('') + '</div>';
+    };
+    box.innerHTML = SIDE_TAG_GROUPS.map(renderGroup).join('');
+}
+function toggleTag(el) {
+    const tag = el.dataset.tag;
+    if (selectedTags.indexOf(tag) >= 0) {
+        selectedTags = selectedTags.filter(function(t) { return t !== tag; });
+        el.classList.remove('active');
+    } else {
+        selectedTags.push(tag);
+        el.classList.add('active');
+    }
+}
+
+function tickLive() {
+    if (!currentUser || document.hidden) return;
+    const pk = getCurrentPk();
+    const info = nextShotInfo();
+    const hrsShot = info ? (Date.now() - info.last.time) / 3600000 : null;
+    document.getElementById('tilePk').textContent = doses.length ? pk.toFixed(2) : '--';
+    document.getElementById('tilePkSub').textContent = !doses.length
+        ? '尚無資料'
+        : (hrsShot != null && hrsShot < 12 && pk < THRESHOLD ? '剛施打・上升中'
+            : (pk >= THRESHOLD ? '高於閾值' : '低於閾值'));
+    if (info) {
+        const dl = info.daysLeft;
+        const C = 2 * Math.PI * 46;
+        document.getElementById('heroRing').setAttribute('stroke-dashoffset', ringOffset(dl, C));
+        if (dl > 1) { document.getElementById('heroDays').textContent = dl.toFixed(1); document.getElementById('heroUnit').textContent = '天後'; }
+    }
+    document.getElementById('trendPkNow').textContent = doses.length ? pk.toFixed(2) + ' mg' : '--';
+}
+
+function checkReminder() {
+    const raw = LS.get(getUserKey('reminder'));
+    if (!raw || !notifGranted) return;
+    const info = nextShotInfo();
+    if (!info) return;
+    const now = new Date();
+    if (Math.floor(info.daysLeft) <= 0) {
+        const key = 'mf_' + currentUser + '_reminded';
+        const stamp = LS.get(key);
+        if (stamp === todayLocalISO()) return;
+        notify('今天該打針了', '上次 ' + fmtMD(info.last.time) + '　' + info.last.dose.mg + ' mg');
+        LS.set(key, todayLocalISO());
+    }
+}
+
+function boot() {
+    buildTags();
+    const hasUsers = users.length > 0 && currentUser;
+    document.getElementById('welcomeOverlay').classList.toggle('show', !hasUsers);
+    document.getElementById('mainApp').classList.toggle('show', !!hasUsers);
+
+    if (hasUsers) {
+        loadUserData();
+        ensureDefaults(true);
+        document.getElementById('userPillName').textContent = currentUser;
+        notifGranted = ('Notification' in window) && Notification.permission === 'granted';
+        bindPk(document.getElementById('pkChartHome'));
+        bindPk(document.getElementById('pkChartTrend'));
+        refresh();
+        checkReminder();
+    }
+
+    document.getElementById('reminderTime').addEventListener('change', function() {
+        if (!currentUser) return;
+        LS.set(getUserKey('reminder'), this.value);
+        showToast('提醒時間已存');
+    });
+
+    setInterval(tickLive, 60000);
+    setInterval(checkReminder, 300000);
+}
+
+let resizeTimer = 0;
+window.addEventListener('resize', function() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function() {
+        renderSpark();
+        renderWeightChart();
+        schedulePk();
+    }, 140);
+});
+document.addEventListener('visibilitychange', function() {
+    if (!document.hidden && currentUser) { refresh(); checkReminder(); }
+});
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        if (document.getElementById('setupOverlay').classList.contains('show')) confirmSetup();
+        if (document.getElementById('goalOverlay').classList.contains('show')) confirmGoalModal();
+        if (document.getElementById('welcomeOverlay').classList.contains('show')) createFirstUser();
+    }
+    if (e.key === 'Escape') {
+        closeGoalModal();
+        closeClearConfirm();
+    }
+});
+
+boot();
+</script>
 </body>
 </html>
