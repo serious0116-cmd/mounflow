@@ -125,6 +125,7 @@ input[type=text],input[type=number],input[type=date],input[type=datetime-local],
   width:100%;padding:12px 13px;border-radius:12px;background:#0c0d13;border:1px solid var(--line);
   color:var(--txt);appearance:none;outline:none}
 input:focus,select:focus,textarea:focus{border-color:rgba(91,127,255,.6)}
+input.err{border-color:rgba(232,96,96,.8);box-shadow:0 0 0 3px rgba(232,96,96,.15)}
 input[type=date],input[type=datetime-local],input[type=time]{min-height:46px}
 textarea{resize:vertical;min-height:66px;line-height:1.55}
 select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%238b8fa3' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -304,7 +305,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 <!-- 主體 -->
 <div class="app" id="mainApp">
   <div class="topbar">
-    <div class="brand">MOUNFLOW <span class="ver">v10.0</span></div>
+    <div class="brand">MOUNFLOW <span class="ver">v10.1</span></div>
     <button class="user-pill" onclick="go('more')">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
       <span id="userPillName">--</span>
@@ -632,7 +633,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     </div>
 
     <div class="card">
-      <div class="card-h"><div class="card-title">關於</div><div class="card-sub">v10.0</div></div>
+      <div class="card-h"><div class="card-title">關於</div><div class="card-sub">v10.1</div></div>
       <div class="muted" style="line-height:1.7">
         藥動模型：單室模型＋一階吸收，半衰期 5 天、達峰約 2.3 天，參數取自 tirzepatide 標籤的族群平均值。<br>
         濃度的單位是「相對濃度」，不是 mg/L 檢驗值，也不能拿來推論療效。<br><br>
@@ -709,6 +710,7 @@ if (users.length && (!currentUser || users.indexOf(currentUser) < 0)) {
 }
 
 let doses = [], weights = [], sides = [];
+let droppedDoses = 0;       // 舊版沒劑量的紀錄被清掉幾筆（boot 時提示一次）
 let pendingSite = null;
 let selectedTags = [];
 let sideSeverity = 1;
@@ -1063,6 +1065,14 @@ function loadUserData() {
         if (!s.time) s.time = dateToLocalTime(s.date);
     });
 
+    // v10.1：舊版沒擋空劑量，可能存到 mg = NaN 的一針（整條濃度曲線會壞掉）→ 清掉並提示
+    const beforeDoses = doses.length;
+    doses = doses.filter(function(d) { return d && isFinite(d.mg) && d.mg > 0; });
+    if (doses.length !== beforeDoses) {
+        droppedDoses = beforeDoses - doses.length;
+        changed = true;
+    }
+
     doses.sort(function(a, b) { return a.time - b.time; });
     weights.sort(function(a, b) { return a.time - b.time; });
     if (changed) saveAll();
@@ -1116,6 +1126,7 @@ function setLogForm(name) {
         const btn = document.querySelector('#logSeg button[data-form="' + f + '"]');
         if (btn) btn.classList.toggle('active', f === name);
     });
+    if (name === 'dose') applyDoseDefault(false);
 }
 
 function pickMg(v) {
@@ -1123,6 +1134,27 @@ function pickMg(v) {
     document.querySelectorAll('#mgChips button').forEach(function(b) {
         b.classList.toggle('active', parseFloat(b.dataset.mg) === v);
     });
+}
+
+/* 預設劑量：沿用上一針，沒有紀錄時用 5 mg，一進表單就幫你點好 */
+function getDefaultDoseMg() {
+    const valid = doses.filter(function(d) { return d && isFinite(d.mg) && d.mg > 0; });
+    return valid.length ? valid[valid.length - 1].mg : 5;
+}
+
+function applyDoseDefault(force) {
+    const el = document.getElementById('doseMg');
+    if (!el) return;
+    if (!force && el.value !== '') return;
+    pickMg(getDefaultDoseMg());
+}
+
+function flagDose() {
+    const el = document.getElementById('doseMg');
+    if (!el) return;
+    el.classList.add('err');
+    try { el.focus(); } catch (e) {}
+    setTimeout(function() { el.classList.remove('err'); }, 1800);
 }
 
 function selectSite(site) {
@@ -1970,7 +2002,7 @@ function addDose() {
     const timeVal = document.getElementById('doseTime').value;
     const mg = parseFloat(document.getElementById('doseMg').value);
     if (!timeVal) { showToast('請選擇施打時間'); return; }
-    if (isNaN(mg) || mg <= 0 || mg > 60) { showToast('請輸入有效劑量'); return; }
+    if (isNaN(mg) || mg <= 0 || mg > 60) { flagDose(); showToast('請先填劑量（mg）再儲存'); return; }
     if (!pendingSite) { showToast('請在人體圖上點選注射部位'); return; }
     const pickedSite = pendingSite;
 
@@ -2007,6 +2039,7 @@ function addDose() {
     document.getElementById('doseTime').value = nowLocalInput();
     document.getElementById('doseMg').value = '';
     document.querySelectorAll('#mgChips button').forEach(function(b) { b.classList.remove('active'); });
+    applyDoseDefault(true);   // 存完自動帶回上一針劑量（沒紀錄就 5 mg），下一針直接按就好
     pendingSite = null;
 
     refresh();
@@ -2516,6 +2549,10 @@ function boot() {
         bindPk(document.getElementById('pkChartTrend'));
         refresh();
         checkReminder();
+        if (droppedDoses > 0) {
+            showToast('已清掉 ' + droppedDoses + ' 筆沒有劑量的舊紀錄（會讓濃度曲線算錯）');
+            droppedDoses = 0;
+        }
     }
 
     document.getElementById('reminderTime').addEventListener('change', function() {
